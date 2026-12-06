@@ -33,7 +33,8 @@ class MemorySnapshot {
 
   int get total => app + coreTotal;
 
-  int get coreOther => max(0, coreTotal - (core?.runtimeTotal ?? 0) - (core?.zapretRss ?? 0));
+  int get coreOther =>
+      max(0, coreTotal - (core?.runtimeTotal ?? 0) - (core?.zapretRss ?? 0));
 
   /// On Android the Core shares the app process, so its runtime accounting is
   /// carved out of the process RSS instead of added on top of it.

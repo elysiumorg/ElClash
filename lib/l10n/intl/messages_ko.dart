@@ -983,7 +983,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "코어가 실행 중이 아닙니다",
     ),
     "memoryCoreRuntime": MessageLookupByLibrary.simpleMessage("런타임 오버헤드"),
-    "memoryCoreZapretWorkers": MessageLookupByLibrary.simpleMessage("Zapret2 워커 프로세스"),
+    "memoryCoreZapretWorkers": MessageLookupByLibrary.simpleMessage(
+      "Zapret2 워커 프로세스",
+    ),
     "memoryCoreStack": MessageLookupByLibrary.simpleMessage("고루틴 스택"),
     "memoryEstimateDesc": MessageLookupByLibrary.simpleMessage(
       "프로세스 상주 메모리로 추정한 값이며 시스템에 표시되는 값과 다를 수 있습니다.",

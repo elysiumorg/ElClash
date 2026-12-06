@@ -998,7 +998,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "コアは実行されていません",
     ),
     "memoryCoreRuntime": MessageLookupByLibrary.simpleMessage("ランタイムのオーバーヘッド"),
-    "memoryCoreZapretWorkers": MessageLookupByLibrary.simpleMessage("Zapret2ワーカープロセス"),
+    "memoryCoreZapretWorkers": MessageLookupByLibrary.simpleMessage(
+      "Zapret2ワーカープロセス",
+    ),
     "memoryCoreStack": MessageLookupByLibrary.simpleMessage("ゴルーチンスタック"),
     "memoryEstimateDesc": MessageLookupByLibrary.simpleMessage(
       "プロセスの常駐メモリからの推定値で、システムの表示とは異なる場合があります。",

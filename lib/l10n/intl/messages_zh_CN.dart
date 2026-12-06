@@ -911,7 +911,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "memoryCoreHeapInuse": MessageLookupByLibrary.simpleMessage("堆内存使用中"),
     "memoryCoreNotRunning": MessageLookupByLibrary.simpleMessage("内核未运行"),
     "memoryCoreRuntime": MessageLookupByLibrary.simpleMessage("运行时开销"),
-    "memoryCoreZapretWorkers": MessageLookupByLibrary.simpleMessage("Zapret2 工作进程"),
+    "memoryCoreZapretWorkers": MessageLookupByLibrary.simpleMessage(
+      "Zapret2 工作进程",
+    ),
     "memoryCoreStack": MessageLookupByLibrary.simpleMessage("协程栈"),
     "memoryEstimateDesc": MessageLookupByLibrary.simpleMessage(
       "基于进程常驻内存估算，可能与系统显示的数值不同。",
