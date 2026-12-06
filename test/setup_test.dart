@@ -88,7 +88,7 @@ hooks:
     test('signs the code inside the macOS app before the app', () {
       final root = Directory.systemTemp.createTempSync('setup_sign');
       addTearDown(() => root.deleteSync(recursive: true));
-      final app = p.join(root.path, 'FlClashX.app');
+      final app = p.join(root.path, 'ElyClash.app');
       String at(String path) => p.joinAll([app, ...path.split('/')]);
       for (final dir in [
         'Contents/Frameworks/FlutterMacOS.framework',
@@ -99,7 +99,7 @@ hooks:
         Directory(at(dir)).createSync(recursive: true);
       }
       for (final file in [
-        'Contents/MacOS/FlClashX',
+        'Contents/MacOS/ElyClash',
         'Contents/MacOS/FlClashCore',
         'Contents/Frameworks/Info.plist',
       ]) {
