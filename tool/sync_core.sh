@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Copies the qann1st/Prizrak-Core release checkout into
+# Copies the elysiumorg/ElyCore release checkout into
 # core/third_party/elysium-core, which is the copy every Windows amd64 build
 # compiles. Without an explicit source checkout it fetches the canonical
 # release branch, so an update cannot accidentally come from another branch.
@@ -10,7 +10,7 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$script_dir/.." && pwd)"
-fork_repo='https://github.com/qann1st/Prizrak-Core.git'
+fork_repo='https://github.com/elysiumorg/ElyCore.git'
 fork_branch='release'
 src="${1:-}"
 dest="$root/core/third_party/elysium-core"
@@ -18,7 +18,7 @@ dest="$root/core/third_party/elysium-core"
 if [[ -z "$src" ]]; then
   temp_dir="$(mktemp -d)"
   trap 'rm -rf "$temp_dir"' EXIT
-  src="$temp_dir/Prizrak-Core"
+  src="$temp_dir/ElyCore"
   git clone --depth=1 --branch "$fork_branch" "$fork_repo" "$src"
 fi
 

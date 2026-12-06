@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
@@ -67,7 +69,10 @@ void main() {
 
     expect(find.text('Original repository'), findsOneWidget);
     expect(find.text('github.com/flclashx/FlClashX'), findsOneWidget);
-    expect(find.text('github.com/legiz-ru/Prizrak-Core'), findsOneWidget);
+    final coreRepo = Platform.isWindows
+        ? 'elysiumorg/ElyCore'
+        : 'legiz-ru/Prizrak-Core';
+    expect(find.text('github.com/$coreRepo'), findsOneWidget);
     expect(find.text('t.me/flclashx'), findsNothing);
     expect(find.text('Fork author'), findsOneWidget);
     expect(find.text('qann1st'), findsOneWidget);

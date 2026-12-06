@@ -1,6 +1,6 @@
 # AGENTS.md — what this fork owns and what must not break
 
-FlClashX is a fork of `flclashx/FlClashX` (formerly `pluralplay/FlClashX`),
+ElyClash (`elysiumorg/ElyClash`, formerly `qann1st/FlClashX`) is a fork of `flclashx/FlClashX`,
 itself a fork of `chen08209/FlClash`, a Flutter client for mihomo on Android,
 Windows, Linux and macOS. Releases are cut from tags (`v*`), built by `.github/workflows/build.yaml`,
 and published as GitHub releases. This file is for the next agent or maintainer:
@@ -15,7 +15,7 @@ Everything below has been broken at least once by a careless merge.
 
 | Platform | Core | Selected by |
 | --- | --- | --- |
-| Windows amd64 | `qann1st/Prizrak-Core` branch `release`, vendored in `core/third_party/elysium-core` | `core/go.windows.mod` |
+| Windows amd64 | `elysiumorg/ElyCore` branch `release`, vendored in `core/third_party/elysium-core` | `core/go.windows.mod` |
 | Windows arm64, Android, Linux, macOS | original `legiz-ru/Prizrak-Core` release | `core/go.mod` |
 
 How it works:
@@ -40,7 +40,7 @@ How it works:
 Keeping them in sync:
 
 ```bash
-tool/sync_core.sh                 # fetches qann1st/Prizrak-Core@release and vendors it
+tool/sync_core.sh                 # fetches elysiumorg/ElyCore@release and vendors it
 tool/sync_core.sh /path/to/fork   # or an explicit checkout of that branch
 ```
 
@@ -86,10 +86,11 @@ starts compiling `transport/zapret`, the `-modfile` split is broken.
 
 ## 4. User-Agent and About screen
 
-- `lib/common/package.dart` builds `FlClashX/v<app> core/<core>/v<core> Platform/<os>`.
+- `lib/common/package.dart` builds `ElyClash/v<app> core/<core>/v<core> Platform/<os>`.
   The core name is `Elysium-Core` on Windows and `Prizrak-Core` everywhere else
   (`lib/common/constant.dart`, `coreDisplayName`).
-- `lib/views/about.dart` links the core to `legiz-ru/Prizrak-Core`.
+- `lib/views/about.dart` links the core to `elysiumorg/ElyCore` on Windows
+  and to `legiz-ru/Prizrak-Core` elsewhere.
 - Examples in `README.md`, `README_EN.md` and `docs/panel-headers.md` follow the
   same rule; keep them truthful when versions change.
 
@@ -98,7 +99,7 @@ starts compiling `transport/zapret`, the `-modfile` split is broken.
 - `windows/windivert/` holds the official WinDivert 2.2.2 x64 pair and its
   license. `setup.dart` (`_packageWindows`) copies them into the Flutter bundle
   before the zip and the Inno script run, so both artifacts carry them beside
-  `FlClashX.exe`.
+  the app exe (`FlClashX.exe`, kept from the original project).
 - The installer (`windows/packaging/exe/inno_setup.iss`) calls `StopWinDivert`
   in `PrepareToInstall` **and** in the uninstall path: the driver keeps
   `WinDivert64.sys` locked and the next update fails otherwise. Codes 1060/1072

@@ -239,6 +239,7 @@ type Traffic struct {
 
 type MemoryStats struct {
 	Rss          uint64 `json:"rss"`
+	ZapretRss    uint64 `json:"zapretRss"`
 	HeapInuse    uint64 `json:"heapInuse"`
 	HeapIdle     uint64 `json:"heapIdle"`
 	StackInuse   uint64 `json:"stackInuse"`

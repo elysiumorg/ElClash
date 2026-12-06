@@ -19,7 +19,7 @@ on:
         type: string
         required: false
       macos_runner:
-        description: 'Runner image for the macOS arm64 build; defaults to macos-26. Another image dodges a pool GitHub cannot allocate.'
+        description: 'Runner image for the macOS arm64 build; defaults to blacksmith-6vcpu-macos-26.'
         type: string
         required: false
       source_run_id:
@@ -42,7 +42,7 @@ env:
   FLCLASHX_UPDATE_MANIFEST_URL: https://elysium.s3.cloud.ru/update.json
   # See CI Caches in .agents/commands.md.
   BRANCH_CACHE: ${{ !startsWith(github.ref, 'refs/tags/') }}
-  FLUTTER_VERSION: '3.50.1'
+  FLUTTER_VERSION: '3.50.2'
   GO_VERSION: '1.27.1'
   NDK_VERSION: r28c
 
@@ -54,10 +54,10 @@ jobs:
     if: &checks >-
       inputs.upload_only != true &&
       (github.event_name == 'workflow_dispatch' || !github.event.repository.private)
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
         with:
           fetch-depth: 0
 
@@ -120,10 +120,10 @@ jobs:
   plugins:
     name: Plugins
     if: *checks
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -151,11 +151,11 @@ jobs:
       matrix:
         include:
           - platform: linux
-            os: ubuntu-24.04
+            os: blacksmith-4vcpu-ubuntu-2404
           - platform: windows
-            os: windows-2022
+            os: blacksmith-4vcpu-windows-2025
           - platform: macos
-            os: macos-26
+            os: blacksmith-6vcpu-macos-26
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -211,10 +211,10 @@ jobs:
   go:
     name: Go core
     if: *checks
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
 
       - name: Setup Go
         uses: actions/setup-go@v6
@@ -253,10 +253,10 @@ jobs:
   android:
     name: Android unit tests
     if: *checks
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
 
       - name: Setup Go
         uses: actions/setup-go@v6
@@ -317,10 +317,10 @@ jobs:
   rust:
     name: Rust
     if: *checks
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
 
       - name: Setup Rust cache
         uses: Swatinem/rust-cache@v2
@@ -343,7 +343,7 @@ jobs:
   windows-helper-test:
     name: Windows helper test
     if: *checks
-    runs-on: windows-2022
+    runs-on: blacksmith-4vcpu-windows-2025
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -363,7 +363,7 @@ jobs:
   build:
     # Releases publish where the release links point: the public repository.
     if: >-
-      github.repository == 'qann1st/FlClashX' && (
+      github.repository == 'elysiumorg/ElyClash' && (
         (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
         (github.event_name == 'workflow_dispatch' && inputs.build_platforms != '')
       )
@@ -383,10 +383,11 @@ jobs:
       matrix:
         include:
           - platform: android
-            os: ubuntu-24.04
+            os: blacksmith-4vcpu-ubuntu-2404
           - platform: windows
-            os: windows-2022
+            os: blacksmith-4vcpu-windows-2025
             arch: amd64
+          # Build against Ubuntu 22.04 libraries for older Linux hosts.
           - platform: linux
             os: ubuntu-22.04
             arch: amd64
@@ -399,14 +400,15 @@ jobs:
             os: macos-26-intel
             arch: amd64
           - platform: macos
-            os: ${{ inputs.macos_runner || 'macos-26' }}
+            os: ${{ inputs.macos_runner || 'blacksmith-6vcpu-macos-26' }}
             arch: arm64
+          # Blacksmith Windows runners are x64.
           - platform: windows
             os: windows-11-arm
             arch: arm64
             flutter-channel: master
           - platform: linux
-            os: ubuntu-24.04-arm
+            os: blacksmith-4vcpu-ubuntu-2404-arm
             arch: arm64
             flutter-channel: master
 
@@ -586,7 +588,7 @@ jobs:
             xcrun stapler validate "$dmg"
             spctl --assess --type open --context context:primary-signature -vv "$dmg"
           done
-          spctl --assess --type execute -vv build/macos/Build/Products/Release/FlClashX.app
+          spctl --assess --type execute -vv build/macos/Build/Products/Release/ElyClash.app
           rm "$key"
 
       - name: Upload
@@ -614,12 +616,12 @@ jobs:
          !contains(needs.*.result, 'failure') &&
          !contains(needs.*.result, 'cancelled'))
       )
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     env:
       RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
         with:
           fetch-depth: 0
           ref: ${{ inputs.release_tag || github.ref }}
@@ -652,13 +654,13 @@ jobs:
         run: |
           missing=()
           for file in \
-            FlClashX-android-arm64-v8a.apk FlClashX-android-armeabi-v7a.apk \
-            FlClashX-android-universal.apk FlClashX-android-x86_64.apk \
-            FlClashX-linux-amd64.AppImage FlClashX-linux-amd64.deb FlClashX-linux-amd64.rpm \
-            FlClashX-linux-arm64.AppImage FlClashX-linux-arm64.deb FlClashX-linux-arm64.rpm \
-            FlClashX-macos-amd64.dmg FlClashX-macos-arm64.dmg \
-            FlClashX-windows-amd64-setup.exe FlClashX-windows-amd64.zip \
-            FlClashX-windows-arm64-setup.exe FlClashX-windows-arm64.zip; do
+            ElyClash-android-arm64-v8a.apk ElyClash-android-armeabi-v7a.apk \
+            ElyClash-android-universal.apk ElyClash-android-x86_64.apk \
+            ElyClash-linux-amd64.AppImage ElyClash-linux-amd64.deb ElyClash-linux-amd64.rpm \
+            ElyClash-linux-arm64.AppImage ElyClash-linux-arm64.deb ElyClash-linux-arm64.rpm \
+            ElyClash-macos-amd64.dmg ElyClash-macos-arm64.dmg \
+            ElyClash-windows-amd64-setup.exe ElyClash-windows-amd64.zip \
+            ElyClash-windows-arm64-setup.exe ElyClash-windows-arm64.zip; do
             [ -f "dist/$file" ] || missing+=("$file")
           done
           if [ "${#missing[@]}" -gt 0 ]; then
@@ -705,7 +707,7 @@ jobs:
           fi
 
       # Arch packages are repacks of the matching .deb files.  Publish them
-      # under the same FlClashX-platform-architecture convention as every
+      # under the same ElyClash-platform-architecture convention as every
       # other release asset; a pre-release tag carries a hyphen its pkgver
       # cannot hold.
       - name: Build the Arch packages
@@ -720,7 +722,7 @@ jobs:
             work="$RUNNER_TEMP/archpkg-$target"
             rm -rf "$work"
             mkdir -p "$work"
-            deb="FlClashX-linux-$target.deb"
+            deb="ElyClash-linux-$target.deb"
             cp "dist/$deb" "$work/"
             cp aur/flclashx-elysium-git/PKGBUILD "$work/"
             cp aur/flclashx-elysium-git/flclashx-elysium-git.install "$work/"
@@ -743,9 +745,9 @@ jobs:
               "sed 's/^CARCH=.*/CARCH=$pkg_arch/' /etc/makepkg.conf > /tmp/makepkg.conf && useradd -m -u $(id -u) builder && chown -R builder:builder /pkg && su builder -c 'cd /pkg && makepkg --config /tmp/makepkg.conf --nodeps --noconfirm --ignorearch'"
             package=$(find "$work" -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)
             test -n "$package"
-            mv "$package" "dist/FlClashX-linux-$target.pkg"
+            mv "$package" "dist/ElyClash-linux-$target.pkg"
           done
-          ls -l dist/FlClashX-linux-*.pkg
+          ls -l dist/ElyClash-linux-*.pkg
 
       - name: Generate sha256
         if: ${{ env.IS_STABLE == 'true' }}
@@ -791,10 +793,10 @@ jobs:
     needs: [ upload ]
     # The AUR package belongs to upstream; this fork has no AUR_SSH_PRIVATE_KEY.
     if: false
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
 
       - name: Setup SSH for AUR
         env:
@@ -833,10 +835,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/aur-assets
-          gh release download "$GITHUB_REF_NAME" -p "FlClashX-linux-amd64.deb" -D /tmp/aur-assets -R "$GITHUB_REPOSITORY"
-          echo "sha_x86=$(sha256sum /tmp/aur-assets/FlClashX-linux-amd64.deb | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          if gh release download "$GITHUB_REF_NAME" -p "FlClashX-linux-arm64.deb" -D /tmp/aur-assets -R "$GITHUB_REPOSITORY" 2>/dev/null; then
-            echo "sha_arm=$(sha256sum /tmp/aur-assets/FlClashX-linux-arm64.deb | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          gh release download "$GITHUB_REF_NAME" -p "ElyClash-linux-amd64.deb" -D /tmp/aur-assets -R "$GITHUB_REPOSITORY"
+          echo "sha_x86=$(sha256sum /tmp/aur-assets/ElyClash-linux-amd64.deb | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          if gh release download "$GITHUB_REF_NAME" -p "ElyClash-linux-arm64.deb" -D /tmp/aur-assets -R "$GITHUB_REPOSITORY" 2>/dev/null; then
+            echo "sha_arm=$(sha256sum /tmp/aur-assets/ElyClash-linux-arm64.deb | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
             echo "has_arm=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_arm=false" >> "$GITHUB_OUTPUT"
@@ -873,7 +875,7 @@ jobs:
         working-directory: /tmp/aur-pkg
         run: |
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git config user.name "Github Actions (pluralplay)"
+          git config user.name "Github Actions (qann1st)"
           git add PKGBUILD .SRCINFO
           if ! git diff --cached --quiet; then
             git commit -m "Update to $GITHUB_REF_NAME"
@@ -885,10 +887,10 @@ jobs:
     # Posts as long as the GitHub release succeeded, whatever AUR did.
     # Disabled: this fork has no Telegram bot secrets.
     if: false
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
         with:
           fetch-depth: 0
 

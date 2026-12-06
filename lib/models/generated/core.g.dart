@@ -408,6 +408,7 @@ Map<String, dynamic> _$ServiceCheckItemToJson(_ServiceCheckItem instance) =>
 _CoreMemoryStats _$CoreMemoryStatsFromJson(Map<String, dynamic> json) =>
     _CoreMemoryStats(
       rss: (json['rss'] as num?)?.toInt() ?? 0,
+      zapretRss: (json['zapretRss'] as num?)?.toInt() ?? 0,
       heapInuse: (json['heapInuse'] as num?)?.toInt() ?? 0,
       heapIdle: (json['heapIdle'] as num?)?.toInt() ?? 0,
       stackInuse: (json['stackInuse'] as num?)?.toInt() ?? 0,
@@ -417,6 +418,7 @@ _CoreMemoryStats _$CoreMemoryStatsFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$CoreMemoryStatsToJson(_CoreMemoryStats instance) =>
     <String, dynamic>{
       'rss': instance.rss,
+      'zapretRss': instance.zapretRss,
       'heapInuse': instance.heapInuse,
       'heapIdle': instance.heapIdle,
       'stackInuse': instance.stackInuse,

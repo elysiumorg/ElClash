@@ -187,8 +187,10 @@ func scheduleLoadMemoryRelease() {
 func handleGetMemoryStats() MemoryStats {
 	var stats runtime.MemStats
 	runtime.ReadMemStats(&stats)
+	workerRss := zapret2WorkerRSS()
 	return MemoryStats{
-		Rss:          statistic.DefaultManager.Memory() + zapret2WorkerRSS(),
+		Rss:          statistic.DefaultManager.Memory() + workerRss,
+		ZapretRss:    workerRss,
 		HeapInuse:    stats.HeapInuse,
 		HeapIdle:     stats.HeapIdle - stats.HeapReleased,
 		StackInuse:   stats.StackInuse,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -27,7 +28,9 @@ const _forkAuthors = [
 ];
 
 const _upstreamRepository = 'flclashx/FlClashX';
-const _coreRepository = 'legiz-ru/Prizrak-Core';
+final _coreRepository = Platform.isWindows
+    ? 'elysiumorg/ElyCore'
+    : 'legiz-ru/Prizrak-Core';
 
 /// The running core's version when it answers, else the one this build was
 /// made with, else nothing.

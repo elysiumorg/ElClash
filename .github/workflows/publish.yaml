@@ -85,16 +85,16 @@ jobs:
           mkdir -p /tmp/aur-assets
 
           gh release download "$TAG" \
-            -p "FlClashX-linux-amd64.deb" \
+            -p "ElyClash-linux-amd64.deb" \
             -D /tmp/aur-assets \
             -R "$GITHUB_REPOSITORY"
-          echo "sha_x86=$(sha256sum /tmp/aur-assets/FlClashX-linux-amd64.deb | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "sha_x86=$(sha256sum /tmp/aur-assets/ElyClash-linux-amd64.deb | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
           if gh release download "$TAG" \
-            -p "FlClashX-linux-arm64.deb" \
+            -p "ElyClash-linux-arm64.deb" \
             -D /tmp/aur-assets \
             -R "$GITHUB_REPOSITORY" 2>/dev/null; then
-            echo "sha_arm=$(sha256sum /tmp/aur-assets/FlClashX-linux-arm64.deb | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+            echo "sha_arm=$(sha256sum /tmp/aur-assets/ElyClash-linux-arm64.deb | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
             echo "has_arm=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_arm=false" >> "$GITHUB_OUTPUT"

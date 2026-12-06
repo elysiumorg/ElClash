@@ -94,7 +94,7 @@ make windows-amd64-v3 windows-amd64-compatible windows-arm64
 
 ## Git
 
-- `origin` — `legiz-ru/Prizrak-Core`.
+- `origin` — `elysiumorg/ElyCore` (ранее `qann1st/Prizrak-Core`).
 - `upstream` — `MetaCubeX/mihomo`, синхронизация обычно через `upstream/Alpha`
   или тег `v1.19.34-rX`.
 - Не делать force-push и не переписывать общую ветку без явной просьбы.

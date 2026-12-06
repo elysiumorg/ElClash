@@ -108,11 +108,11 @@ void main(List<String> arguments) {
 
 /// The names `setup.dart` gives the artifacts the app installs.
 const artifactNames = <String, String>{
-  'windows-amd64': 'FlClashX-windows-amd64-setup.exe',
-  'windows-arm64': 'FlClashX-windows-arm64-setup.exe',
-  'macos-amd64': 'FlClashX-macos-amd64.dmg',
-  'macos-arm64': 'FlClashX-macos-arm64.dmg',
-  'linux-amd64': 'FlClashX-linux-amd64.AppImage',
-  'linux-arm64': 'FlClashX-linux-arm64.AppImage',
-  'android': 'FlClashX-android-universal.apk',
+  'windows-amd64': 'ElyClash-windows-amd64-setup.exe',
+  'windows-arm64': 'ElyClash-windows-arm64-setup.exe',
+  'macos-amd64': 'ElyClash-macos-amd64.dmg',
+  'macos-arm64': 'ElyClash-macos-arm64.dmg',
+  'linux-amd64': 'ElyClash-linux-amd64.AppImage',
+  'linux-arm64': 'ElyClash-linux-arm64.AppImage',
+  'android': 'ElyClash-android-universal.apk',
 };

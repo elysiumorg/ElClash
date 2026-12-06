@@ -125,12 +125,12 @@ void main() {
         'version': '0.5.1',
         'files': [
           {
-            'name': 'FlClashX-windows-arm64-setup.exe',
+            'name': 'ElyClash-windows-arm64-setup.exe',
             'url': 'https://bucket/arm.exe',
             'sha256': 'sha256:DDEEFF',
           },
           {
-            'name': 'FlClashX-windows-amd64-setup.exe',
+            'name': 'ElyClash-windows-amd64-setup.exe',
             'url': 'https://bucket/amd.exe',
             'sha256': 'sha256:112233',
           },
@@ -144,7 +144,7 @@ void main() {
     test('accepts a whole sha256sum line as the hash', () {
       const line =
           '06506cbbac7b7427206120f28428110af7bf01275b5ed1971d512a9c91305a75  '
-          './FlClashX-windows-amd64-setup.exe';
+          './ElyClash-windows-amd64-setup.exe';
       final update = parse({
         'version': '0.5.1',
         'url': 'https://x',
@@ -226,15 +226,15 @@ void main() {
   group('buildWindowsUpdateLauncher', () {
     String script() => AppUpdateService.buildWindowsUpdateLauncher(
       appPid: 4242,
-      setupPath: r'C:\Temp\FlClashX-update-setup.exe',
-      logPath: r'C:\Temp\FlClashX-update.log',
+      setupPath: r'C:\Temp\ElyClash-update-setup.exe',
+      logPath: r'C:\Temp\ElyClash-update.log',
     );
 
     test('waits for the app and leaves the Helper running for Setup', () {
       final launcher = script();
       final waitForApp = launcher.indexOf(r'$appPid = 4242');
       final startSetup = launcher.indexOf(
-        r"Start-Process -FilePath 'C:\Temp\FlClashX-update-setup.exe'",
+        r"Start-Process -FilePath 'C:\Temp\ElyClash-update-setup.exe'",
       );
 
       expect(waitForApp, greaterThan(-1));
@@ -262,16 +262,16 @@ void main() {
     test('matches the release builder', () {
       expect(
         expectedAssetName('windows', 'amd64'),
-        'FlClashX-windows-amd64-setup.exe',
+        'ElyClash-windows-amd64-setup.exe',
       );
-      expect(expectedAssetName('macos', 'arm64'), 'FlClashX-macos-arm64.dmg');
+      expect(expectedAssetName('macos', 'arm64'), 'ElyClash-macos-arm64.dmg');
       expect(
         expectedAssetName('linux', 'amd64'),
-        'FlClashX-linux-amd64.AppImage',
+        'ElyClash-linux-amd64.AppImage',
       );
       expect(
         expectedAssetName('android', 'arm64'),
-        'FlClashX-android-universal.apk',
+        'ElyClash-android-universal.apk',
       );
     });
   });

@@ -77,11 +77,11 @@ hooks:
     test('names artifacts by platform and architecture', () {
       expect(
         setup.artifactName('windows', 'amd64', '-setup.exe'),
-        'FlClashX-windows-amd64-setup.exe',
+        'ElyClash-windows-amd64-setup.exe',
       );
       expect(
         setup.artifactName('android', 'arm64-v8a', '.apk'),
-        'FlClashX-android-arm64-v8a.apk',
+        'ElyClash-android-arm64-v8a.apk',
       );
     });
 
@@ -155,7 +155,7 @@ hooks:
         config: {
           'app_id': 'ABC',
           'display_name': 'FlClashX',
-          'publisher': 'pluralplay',
+          'publisher': 'qann1st',
           'locales': [
             {'lang': 'ru'},
             {'lang': 'en'},
@@ -168,7 +168,7 @@ hooks:
         arch: 'amd64',
         sourceDir: r'C:\build',
         outputDir: r'C:\dist',
-        outputBaseName: 'FlClashX-windows-amd64-setup',
+        outputBaseName: 'ElyClash-windows-amd64-setup',
         rootDir: r'C:\repo',
       );
       expect(script, contains('AppId=ABC'));
@@ -201,6 +201,27 @@ hooks:
       expect(script, contains('LanguageDetectionMethod=uilanguage'));
       expect(script, contains('ShowLanguageDialog=no'));
       expect(script, contains('Parameters: "--show-after-update"'));
+    });
+
+    test('the rebranded installer keeps the ID and desktop shortcut', () {
+      final config = File(
+        'windows/packaging/exe/make_config.yaml',
+      ).readAsStringSync();
+      final script = File(
+        'windows/packaging/exe/inno_setup.iss',
+      ).readAsStringSync();
+
+      expect(config, contains('app_id: D915C0D1-2F5B-4676-97D5-6D55F3EF45A4'));
+      expect(config, contains('display_name: ElyClash'));
+      expect(
+        script,
+        contains(r"FileExists(ExpandConstant('{autodesktop}\FlClashX.lnk'))"),
+      );
+      expect(script, contains('Check: HasLegacyDesktopShortcut'));
+      expect(
+        script,
+        contains(r"DeleteFile(ExpandConstant('{autodesktop}\FlClashX.lnk'))"),
+      );
     });
 
     test('the Windows installer offers Chinese after Russian', () {

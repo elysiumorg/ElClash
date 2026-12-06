@@ -101,6 +101,7 @@ class _RecordingCoreHandler extends CoreHandlerInterface {
       },
       CoreMethod.getMemoryStats => {
         'rss': 2048,
+        'zapretRss': 16,
         'heapInuse': 1024,
         'heapIdle': 256,
         'stackInuse': 64,
@@ -409,6 +410,7 @@ void main() {
     });
     final memory = await handler.getMemoryStats();
     expect(memory?.rss, 2048);
+    expect(memory?.zapretRss, 16);
     expect(memory?.runtimeTotal, 1024 + 256 + 64 + 32);
   });
 

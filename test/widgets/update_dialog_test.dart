@@ -14,7 +14,7 @@ const _runningVersion = '0.8.95';
 
 AppUpdate updateWith(String? notes) => AppUpdate(
   version: '0.8.96',
-  downloadUrl: 'https://bucket.example/FlClashX-update',
+  downloadUrl: 'https://bucket.example/ElyClash-update',
   notes: notes,
 );
 

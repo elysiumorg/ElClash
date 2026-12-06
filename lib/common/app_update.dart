@@ -34,13 +34,13 @@ const forceWindowVisibleAfterUpdateArgument = '--show-after-update';
 ///   "notes": "- What changed\n- What else changed",
 ///   "page": "https://example.com/download",
 ///   "urls": {
-///     "windows-amd64": "https://bucket/FlClashX-windows-amd64-setup.exe",
-///     "windows-arm64": "https://bucket/FlClashX-windows-arm64-setup.exe",
-///     "macos-arm64": "https://bucket/FlClashX-macos-arm64.dmg",
-///     "macos-amd64": "https://bucket/FlClashX-macos-amd64.dmg",
-///     "linux-amd64": "https://bucket/FlClashX-linux-amd64.AppImage",
-///     "linux-arm64": "https://bucket/FlClashX-linux-arm64.AppImage",
-///     "android": "https://bucket/FlClashX-android-universal.apk"
+///     "windows-amd64": "https://bucket/ElyClash-windows-amd64-setup.exe",
+///     "windows-arm64": "https://bucket/ElyClash-windows-arm64-setup.exe",
+///     "macos-arm64": "https://bucket/ElyClash-macos-arm64.dmg",
+///     "macos-amd64": "https://bucket/ElyClash-macos-amd64.dmg",
+///     "linux-amd64": "https://bucket/ElyClash-linux-amd64.AppImage",
+///     "linux-arm64": "https://bucket/ElyClash-linux-arm64.AppImage",
+///     "android": "https://bucket/ElyClash-android-universal.apk"
 ///   },
 ///   "sha256s": {"windows-amd64": "…", "macos-arm64": "…"},
 ///   "sha256": "…"
@@ -77,11 +77,11 @@ class AppUpdate {
 
 /// The name the release builder gives an asset for [platform] and [arch].
 String expectedAssetName(String platform, String arch) => switch (platform) {
-  'windows' => 'FlClashX-windows-$arch-setup.exe',
-  'android' => 'FlClashX-android-universal.apk',
-  'macos' => 'FlClashX-macos-$arch.dmg',
-  'linux' => 'FlClashX-linux-$arch.AppImage',
-  _ => 'FlClashX-$platform-$arch',
+  'windows' => 'ElyClash-windows-$arch-setup.exe',
+  'android' => 'ElyClash-android-universal.apk',
+  'macos' => 'ElyClash-macos-$arch.dmg',
+  'linux' => 'ElyClash-linux-$arch.AppImage',
+  _ => 'ElyClash-$platform-$arch',
 };
 
 /// Reads a manifest and answers with the update to install, or null when the
@@ -396,9 +396,9 @@ class AppUpdateService {
     }
   }
 
-  /// Downloads the asset, verifies its SHA-256 when the manifest carries one
-  /// and starts the installer. The caller quits on desktop so the installer
-  /// can replace the running files.
+  /// Downloads the asset and hands it off for installation. On Android the
+  /// native updater owns verification and the foreground installer prompt.
+  /// On desktop the caller quits once the installer can replace its files.
   static Future<UpdateInstallResult> downloadAndInstall(
     AppUpdate update, {
     void Function(int received, int total)? onProgress,
@@ -418,17 +418,44 @@ class AppUpdateService {
     AppUpdate update,
     void Function(int, int)? onProgress,
   ) async {
-    final directory = await getApplicationSupportDirectory();
-    final apk = await _download(
-      update,
-      p.join(directory.path, 'flclashx-update.apk'),
-      onProgress: onProgress,
-    );
-    if (apk == null) return UpdateInstallResult.downloadFailed;
-    final started = await app?.installApk(apk.path) ?? false;
-    return started
-        ? UpdateInstallResult.started
-        : UpdateInstallResult.installFailed;
+    final android = app;
+    if (android == null) return UpdateInstallResult.installFailed;
+    try {
+      final id = await android.enqueueUpdate(
+        update.downloadUrl!,
+        update.sha256,
+      );
+      while (id != null) {
+        final progress = await android.updateProgress(id);
+        if (progress?['state'] == 'complete') {
+          return UpdateInstallResult.started;
+        }
+        if (progress?['state'] != 'downloading') break;
+        onProgress?.call(
+          progress!['received'] as int,
+          progress['total'] as int,
+        );
+        await Future<void>.delayed(const Duration(seconds: 1));
+      }
+      // Older panel URLs can still use the app's HTTP and proxy settings
+      // when Android's download service cannot reach them.
+      final directory = await getApplicationSupportDirectory();
+      final apk = await _download(
+        update,
+        p.join(directory.path, 'updates', 'fallback-update.apk'),
+        onProgress: onProgress,
+      );
+      if (apk == null) return UpdateInstallResult.downloadFailed;
+      return await android.offerLocalUpdate()
+          ? UpdateInstallResult.started
+          : UpdateInstallResult.installFailed;
+    } catch (error) {
+      commonPrint.log(
+        'Android update download failed: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
+      return UpdateInstallResult.downloadFailed;
+    }
   }
 
   // --------------------------------------------------------------- Windows
@@ -440,14 +467,14 @@ class AppUpdateService {
     final directory = await getTemporaryDirectory();
     final setup = await _download(
       update,
-      p.join(directory.path, 'FlClashX-update-setup.exe'),
+      p.join(directory.path, 'ElyClash-update-setup.exe'),
       onProgress: onProgress,
     );
     if (setup == null) return UpdateInstallResult.downloadFailed;
 
     // Setup keeps the Helper running until it is ready to replace the files.
-    final script = File(p.join(directory.path, 'FlClashX-update.ps1'));
-    final log = File(p.join(directory.path, 'FlClashX-update.log'));
+    final script = File(p.join(directory.path, 'ElyClash-update.ps1'));
+    final log = File(p.join(directory.path, 'ElyClash-update.log'));
     await script.writeAsString(
       buildWindowsUpdateLauncher(
         appPid: pid,
@@ -562,7 +589,7 @@ class AppUpdateService {
     final directory = await getTemporaryDirectory();
     final downloaded = await _download(
       update,
-      p.join(directory.path, 'FlClashX-update.AppImage'),
+      p.join(directory.path, 'ElyClash-update.AppImage'),
       onProgress: onProgress,
     );
     if (downloaded == null) return UpdateInstallResult.downloadFailed;
@@ -613,7 +640,7 @@ class AppUpdateService {
     final directory = await getTemporaryDirectory();
     final dmg = await _download(
       update,
-      p.join(directory.path, 'FlClashX-update.dmg'),
+      p.join(directory.path, 'ElyClash-update.dmg'),
       onProgress: onProgress,
     );
     if (dmg == null) return UpdateInstallResult.downloadFailed;
@@ -689,7 +716,7 @@ class AppUpdateService {
     }
   }
 
-  /// /Applications/FlClashX.app/Contents/MacOS/FlClashX -> .../FlClashX.app
+  /// /Applications/ElyClash.app/Contents/MacOS/ElyClash -> .../ElyClash.app
   static String? _macAppBundlePath() {
     var path = Platform.resolvedExecutable;
     for (var i = 0; i < 3; i++) {

@@ -459,6 +459,7 @@ void main() {
   group('MemorySnapshot.resolve', () {
     const core = CoreMemoryStats(
       rss: 4096,
+      zapretRss: 300,
       heapInuse: 1000,
       heapIdle: 500,
       stackInuse: 200,
@@ -474,7 +475,7 @@ void main() {
       expect(snapshot.app, 10000);
       expect(snapshot.coreTotal, 4096);
       expect(snapshot.total, 14096);
-      expect(snapshot.coreOther, 4096 - 1800);
+      expect(snapshot.coreOther, 4096 - 1800 - 300);
     });
 
     test('carves an in-process Core out of the shared RSS', () {
@@ -524,6 +525,7 @@ void main() {
   group('memory detail sheet', () {
     const stats = CoreMemoryStats(
       rss: 4 * 1024 * 1024,
+      zapretRss: 256 * 1024,
       heapInuse: 2 * 1024 * 1024,
       heapIdle: 1024 * 1024,
       stackInuse: 512 * 1024,
@@ -590,7 +592,8 @@ void main() {
       expect(find.text('Goroutine stacks'), findsOneWidget);
       expect(find.text('12.5%'), findsOneWidget);
       expect(find.text('Runtime overhead'), findsOneWidget);
-      expect(find.text('Other'), findsOneWidget);
+      expect(inSheet('Zapret2 worker processes'), findsOneWidget);
+      expect(find.text('Other'), findsNothing);
       expect(find.text('Core is not running'), findsNothing);
       expect(find.text(_estimateDesc), findsOneWidget);
       expect(find.text('App & shared'), findsNothing);

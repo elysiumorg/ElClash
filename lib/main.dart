@@ -12,6 +12,7 @@ import 'application.dart';
 import 'bootstrap.dart';
 import 'common/app_data.dart';
 import 'common/common.dart';
+import 'common/data_migration.dart';
 import 'common/preferences_store.dart';
 import 'common/window.dart';
 import 'providers/providers.dart';
@@ -24,6 +25,9 @@ void main(List<String> args) {
         exit((await runRestartCoreCli()).code);
       }
       fileLogger.enable();
+      // Before the store is built: it resolves its path once, and the copy
+      // must land where that path points.
+      await migrateWindowsLegacyData();
       if (Platform.isWindows || Platform.isLinux) {
         SharedPreferencesStorePlatform.instance = AtomicFilePreferencesStore(
           appPath.sharedPreferencesPath,

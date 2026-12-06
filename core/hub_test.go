@@ -985,7 +985,7 @@ func TestHandleGetMemoryStatsReportsALiveRuntime(t *testing.T) {
 	if err := json.Unmarshal(encoded, &fields); err != nil {
 		t.Fatal(err)
 	}
-	for _, key := range []string{"rss", "heapInuse", "heapIdle", "stackInuse", "runtimeOther"} {
+	for _, key := range []string{"rss", "zapretRss", "heapInuse", "heapIdle", "stackInuse", "runtimeOther"} {
 		if _, ok := fields[key]; !ok {
 			t.Errorf("memory stats lost the %q field the Dart model reads", key)
 		}

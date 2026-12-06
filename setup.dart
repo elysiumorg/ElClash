@@ -5,7 +5,7 @@ import 'package:args/args.dart';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
-const _appName = 'FlClashX';
+const _appName = 'ElyClash';
 const _bundleId = 'com.follow.clashx';
 const _distDir = 'dist';
 
@@ -186,7 +186,7 @@ String createPackageTargets(String platform, String? customTargets) {
   return customTargets ?? _allTargets[platform]!;
 }
 
-/// `FlClashX-<platform>-<arch>` plus the format's extension; the release
+/// `ElyClash-<platform>-<arch>` plus the format's extension; the release
 /// templates and the AUR package link these names.
 String artifactName(String platform, String arch, String extension) =>
     '$_appName-$platform-$arch$extension';
@@ -418,7 +418,7 @@ Future<void> _packageMacos(_Build build) async {
     '--overwrite',
     if (identity.isNotEmpty) '--no-code-sign',
     '--dmg-title',
-    _appName,
+    build.packagingConfig('dmg')['title'] as String,
     app,
     staging.path,
   ]);
@@ -536,7 +536,7 @@ Future<void> _packageWindows(_Build build, Set<String> targets) async {
     'Release',
   );
   // The core loads WinDivert.dll by name and the DLL loads WinDivert64.sys
-  // from its own directory, so both belong beside FlClashX.exe. WinDivert
+  // from its own directory, so both belong beside the app exe. WinDivert
   // ships x86 and x64 only, and an arm64 process cannot load the x64 DLL.
   if (build.arch != 'arm64') {
     for (final name in const [
@@ -754,7 +754,7 @@ Future<void> _installTree(
 }
 
 /// dpkg-deb, rpmbuild and appimagetool record modes verbatim, and the Linux
-/// Helper refuses an `/opt/FlClashX` that a umask of 002 left group-writable.
+/// Helper refuses an `/opt/ElyClash` that a umask of 002 left group-writable.
 void _normalizeModes(String root) {
   Process.runSync('chmod', ['-R', 'u+rwX,go+rX,go-w', root]);
 }

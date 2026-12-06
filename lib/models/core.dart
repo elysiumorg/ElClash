@@ -296,6 +296,7 @@ abstract class ServiceCheckItem with _$ServiceCheckItem {
 abstract class CoreMemoryStats with _$CoreMemoryStats {
   const factory CoreMemoryStats({
     @Default(0) int rss,
+    @Default(0) int zapretRss,
     @Default(0) int heapInuse,
     @Default(0) int heapIdle,
     @Default(0) int stackInuse,
