@@ -1,14 +1,22 @@
 # Changelog
 
-## v0.6.11 (2026-12-02)
+## v0.7.0 (2026-12-11)
 
 **Features**
 
+- Rename ElyClash to ElClash (2d55b55)
 - **upstream** Adopt v0.5.10 (0d5b603)
 
 **Bug Fixes**
 
+- **ci** Format Dart files for prerelease (5d9896f)
+- **windows** Collect temporary core allocations earlier (e047285)
+- **windows** Include Zapret2 workers in memory usage (894da33)
 - **windows** Keep Kill Switch active when VPN stops or updates (a7b3af2)
+
+**Reverts**
+
+- Undo premature FlClashX release bump (4158fc3)
 
 ## v0.6.10 (2026-12-02)
 

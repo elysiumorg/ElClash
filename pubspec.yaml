@@ -1,7 +1,7 @@
 name: fl_clash
 description: ElClash, a multi-platform proxy client based on mihomo.
 publish_to: 'none'
-version: 0.7.0+2026120603
+version: 0.7.0+2026121101
 environment:
   sdk: '>=3.10.0 <4.0.0'
 

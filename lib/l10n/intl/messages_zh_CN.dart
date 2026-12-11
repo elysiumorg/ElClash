@@ -1451,9 +1451,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "stableImportTip": MessageLookupByLibrary.simpleMessage(
       "ElClash Pre 暂时无法读取 ElClash 的配置和设置。如果 ElClash 正在运行，请退出后重试。",
     ),
-    "stableImportTitle": MessageLookupByLibrary.simpleMessage(
-      "迁移 ElClash 的配置",
-    ),
+    "stableImportTitle": MessageLookupByLibrary.simpleMessage("迁移 ElClash 的配置"),
     "stackMode": MessageLookupByLibrary.simpleMessage("栈模式"),
     "stackTrace": MessageLookupByLibrary.simpleMessage("堆栈信息"),
     "standard": MessageLookupByLibrary.simpleMessage("标准"),

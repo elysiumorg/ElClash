@@ -2,14 +2,18 @@
   "schemaVersion": 2,
   "versions": [
     {
-      "version": "0.6.11",
-      "tag": "v0.6.11",
-      "date": "2026-12-02",
+      "version": "0.7.0",
+      "tag": "v0.7.0",
+      "date": "2026-12-11",
       "prerelease": false,
       "groups": [
         {
           "type": "feat",
           "entries": [
+            {
+              "id": "2d55b55",
+              "text": "Rename ElyClash to ElClash"
+            },
             {
               "id": "0d5b603",
               "scope": "upstream",
@@ -21,9 +25,33 @@
           "type": "fix",
           "entries": [
             {
+              "id": "5d9896f",
+              "scope": "ci",
+              "text": "Format Dart files for prerelease"
+            },
+            {
+              "id": "e047285",
+              "scope": "windows",
+              "text": "Collect temporary core allocations earlier"
+            },
+            {
+              "id": "894da33",
+              "scope": "windows",
+              "text": "Include Zapret2 workers in memory usage"
+            },
+            {
               "id": "a7b3af2",
               "scope": "windows",
               "text": "Keep Kill Switch active when VPN stops or updates"
+            }
+          ]
+        },
+        {
+          "type": "revert",
+          "entries": [
+            {
+              "id": "4158fc3",
+              "text": "Undo premature FlClashX release bump"
             }
           ]
         }
