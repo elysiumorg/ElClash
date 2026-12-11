@@ -134,9 +134,10 @@
     if (!release) return [];
     return buildsFor(platform, arch)
       .map((build) => {
-        const name = `FlClashX-${build.id}`;
-        const asset = release.assets ? release.assets.get(name) : null;
+        const names = ['ElClash', 'ElyClash', 'FlClashX'].map((prefix) => `${prefix}-${build.id}`);
+        const asset = names.map((name) => release.assets?.get(name)).find(Boolean);
         if (release.assets && !asset) return null;
+        const name = asset?.name ?? names[0];
         return {
           ...build,
           name,

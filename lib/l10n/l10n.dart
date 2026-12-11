@@ -860,20 +860,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Receiving a link from your phone needs the Nearby devices permission, which lets ElyClash reach the local network. Turn it on in the app's settings.`
+  /// `Receiving a link from your phone needs the Nearby devices permission, which lets ElClash reach the local network. Turn it on in the app's settings.`
   String get sendFromPhonePermissionDenied {
     return Intl.message(
-      'Receiving a link from your phone needs the Nearby devices permission, which lets ElyClash reach the local network. Turn it on in the app\'s settings.',
+      'Receiving a link from your phone needs the Nearby devices permission, which lets ElClash reach the local network. Turn it on in the app\'s settings.',
       name: 'sendFromPhonePermissionDenied',
       desc: '',
       args: [],
     );
   }
 
-  /// `Send a link to ElyClash`
+  /// `Send a link to ElClash`
   String get sendFromPhonePageTitle {
     return Intl.message(
-      'Send a link to ElyClash',
+      'Send a link to ElClash',
       name: 'sendFromPhonePageTitle',
       desc: '',
       args: [],
@@ -915,10 +915,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Scan with ElyClash on another device to import this profile.`
+  /// `Scan with ElClash on another device to import this profile.`
   String get shareQrcodeTip {
     return Intl.message(
-      'Scan with ElyClash on another device to import this profile.',
+      'Scan with ElClash on another device to import this profile.',
       name: 'shareQrcodeTip',
       desc: '',
       args: [],
@@ -2601,10 +2601,10 @@ class AppLocalizations {
     return Intl.message('Disclaimer', name: 'disclaimer', desc: '', args: []);
   }
 
-  /// `ElyClash is a free, open-source client built on the Mihomo core. Here is a short note on what it does, what it does not do and what data it collects. By tapping “I agree” you accept these terms.`
+  /// `ElClash is a free, open-source client built on the Mihomo core. Here is a short note on what it does, what it does not do and what data it collects. By tapping “I agree” you accept these terms.`
   String get disclaimerDesc {
     return Intl.message(
-      'ElyClash is a free, open-source client built on the Mihomo core. Here is a short note on what it does, what it does not do and what data it collects. By tapping “I agree” you accept these terms.',
+      'ElClash is a free, open-source client built on the Mihomo core. Here is a short note on what it does, what it does not do and what data it collects. By tapping “I agree” you accept these terms.',
       name: 'disclaimerDesc',
       desc: '',
       args: [],
@@ -4806,10 +4806,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Helper service unavailable; TUN mode cannot be enabled. Reinstall ElyClash to restore it.`
+  /// `Helper service unavailable; TUN mode cannot be enabled. Reinstall ElClash to restore it.`
   String get helperCorruptTip {
     return Intl.message(
-      'Helper service unavailable; TUN mode cannot be enabled. Reinstall ElyClash to restore it.',
+      'Helper service unavailable; TUN mode cannot be enabled. Reinstall ElClash to restore it.',
       name: 'helperCorruptTip',
       desc: '',
       args: [],
@@ -4846,20 +4846,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Windows refused to run FlClashCore.exe (error {code}). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow ElyClash in that policy or turn it off, then try again.`
+  /// `Windows refused to run FlClashCore.exe (error {code}). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow ElClash in that policy or turn it off, then try again.`
   String coreBlockedByPolicyTip(Object code) {
     return Intl.message(
-      'Windows refused to run FlClashCore.exe (error $code). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow ElyClash in that policy or turn it off, then try again.',
+      'Windows refused to run FlClashCore.exe (error $code). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow ElClash in that policy or turn it off, then try again.',
       name: 'coreBlockedByPolicyTip',
       desc: '',
       args: [code],
     );
   }
 
-  /// `Windows Smart App Control blocked FlClashCore.exe because it is not signed. Open Windows Security → App & browser control → Smart App Control settings, choose Off, then start ElyClash again. Smart App Control cannot be turned back on without reinstalling Windows.`
+  /// `Windows Smart App Control blocked FlClashCore.exe because it is not signed. Open Windows Security → App & browser control → Smart App Control settings, choose Off, then start ElClash again. Smart App Control cannot be turned back on without reinstalling Windows.`
   String get coreBlockedBySmartAppControlTip {
     return Intl.message(
-      'Windows Smart App Control blocked FlClashCore.exe because it is not signed. Open Windows Security → App & browser control → Smart App Control settings, choose Off, then start ElyClash again. Smart App Control cannot be turned back on without reinstalling Windows.',
+      'Windows Smart App Control blocked FlClashCore.exe because it is not signed. Open Windows Security → App & browser control → Smart App Control settings, choose Off, then start ElClash again. Smart App Control cannot be turned back on without reinstalling Windows.',
       name: 'coreBlockedBySmartAppControlTip',
       desc: '',
       args: [],
@@ -6914,10 +6914,10 @@ class AppLocalizations {
     );
   }
 
-  /// `ElyClash ran into an error while starting and can't continue. Copy the details to report the problem. If it keeps happening, clearing the data usually lets the app start again.`
+  /// `ElClash ran into an error while starting and can't continue. Copy the details to report the problem. If it keeps happening, clearing the data usually lets the app start again.`
   String get initFailedTip {
     return Intl.message(
-      'ElyClash ran into an error while starting and can\'t continue. Copy the details to report the problem. If it keeps happening, clearing the data usually lets the app start again.',
+      'ElClash ran into an error while starting and can\'t continue. Copy the details to report the problem. If it keeps happening, clearing the data usually lets the app start again.',
       name: 'initFailedTip',
       desc: '',
       args: [],
@@ -8242,20 +8242,20 @@ class AppLocalizations {
     );
   }
 
-  /// `ElyClash Pre`
+  /// `ElClash Pre`
   String get preChannelTipTitle {
     return Intl.message(
-      'ElyClash Pre',
+      'ElClash Pre',
       name: 'preChannelTipTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `This pre-release is a separate app and can't see ElyClash's profiles. To bring them over, make a backup in ElyClash under Backup and restore and restore it here, or add your subscriptions again by link.`
+  /// `This pre-release is a separate app and can't see ElClash's profiles. To bring them over, make a backup in ElClash under Backup and restore and restore it here, or add your subscriptions again by link.`
   String get preChannelTip {
     return Intl.message(
-      'This pre-release is a separate app and can\'t see ElyClash\'s profiles. To bring them over, make a backup in ElyClash under Backup and restore and restore it here, or add your subscriptions again by link.',
+      'This pre-release is a separate app and can\'t see ElClash\'s profiles. To bring them over, make a backup in ElClash under Backup and restore and restore it here, or add your subscriptions again by link.',
       name: 'preChannelTip',
       desc: '',
       args: [],
@@ -8447,20 +8447,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Bring over your ElyClash profiles`
+  /// `Bring over your ElClash profiles`
   String get stableImportTitle {
     return Intl.message(
-      'Bring over your ElyClash profiles',
+      'Bring over your ElClash profiles',
       name: 'stableImportTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `ElyClash Pre couldn't take ElyClash's profiles and settings yet. If ElyClash is running, quit it and retry.`
+  /// `ElClash Pre couldn't take ElClash's profiles and settings yet. If ElClash is running, quit it and retry.`
   String get stableImportTip {
     return Intl.message(
-      'ElyClash Pre couldn\'t take ElyClash\'s profiles and settings yet. If ElyClash is running, quit it and retry.',
+      'ElClash Pre couldn\'t take ElClash\'s profiles and settings yet. If ElClash is running, quit it and retry.',
       name: 'stableImportTip',
       desc: '',
       args: [],

@@ -1,6 +1,6 @@
-# Автообновление ElyClash
+# Автообновление ElClash
 
-Версию, ссылки на установочные файлы и контрольные суммы ElyClash получает из S3-манифеста.
+Версию, ссылки на установочные файлы и контрольные суммы ElClash получает из S3-манифеста.
 По умолчанию используется `https://elysium.s3.cloud.ru/update.json`. Чтобы сменить адрес при сборке,
 передайте `--dart-define=FLCLASHX_UPDATE_MANIFEST_URL=…`. В CI можно задать одноимённую переменную
 окружения, и `setup.dart` запишет её в `env.json`. Активный профиль может указать свой манифест
@@ -14,13 +14,13 @@
   "notes": "- Что изменилось\n- И ещё одна строка",
   "page": "https://example.com/download",
   "urls": {
-    "windows-amd64": "https://.../ElyClash-windows-amd64-setup.exe",
-    "windows-arm64": "https://.../ElyClash-windows-arm64-setup.exe",
-    "macos-arm64": "https://.../ElyClash-macos-arm64.dmg",
-    "macos-amd64": "https://.../ElyClash-macos-amd64.dmg",
-    "linux-amd64": "https://.../ElyClash-linux-amd64.AppImage",
-    "linux-arm64": "https://.../ElyClash-linux-arm64.AppImage",
-    "android": "https://.../ElyClash-android-universal.apk"
+    "windows-amd64": "https://.../ElClash-windows-amd64-setup.exe",
+    "windows-arm64": "https://.../ElClash-windows-arm64-setup.exe",
+    "macos-arm64": "https://.../ElClash-macos-arm64.dmg",
+    "macos-amd64": "https://.../ElClash-macos-amd64.dmg",
+    "linux-amd64": "https://.../ElClash-linux-amd64.AppImage",
+    "linux-arm64": "https://.../ElClash-linux-arm64.AppImage",
+    "android": "https://.../ElClash-android-universal.apk"
   },
   "sha256s": {
     "windows-amd64": "...",
@@ -54,7 +54,7 @@
 
 > macOS-сборки подписаны ad-hoc, без Apple Developer ID: при первой установке перетащите приложение
 > в «Программы» и запустите через ПКМ → «Открыть» (или
-> `xattr -dr com.apple.quarantine /Applications/ElyClash.app`). Обновления из приложения ставятся
+> `xattr -dr com.apple.quarantine /Applications/ElClash.app`). Обновления из приложения ставятся
 > без предупреждения: DMG скачивает сама программа, поэтому карантин на него не ставится.
 
 Сгенерировать манифест из собранных файлов:

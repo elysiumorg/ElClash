@@ -8,7 +8,7 @@ data class SharedState(
     val stopTip: String = "Stopping VPN...",
     val localNetworkTip: String =
         "Local network permission denied: using the gvisor stack, LAN is unreachable.",
-    val currentProfileName: String = "ElyClash",
+    val currentProfileName: String = "ElClash",
     val stopText: String = "Stop",
     val showStopAction: Boolean = true,
     val vpnOptions: VpnOptions? = null,

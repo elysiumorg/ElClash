@@ -84,6 +84,7 @@
                 <data android:scheme="flclash" />
                 <data android:scheme="flclashx" />
                 <data android:scheme="clashx" />
+                <data android:scheme="elclash" />
                 <data android:scheme="elyclash" />
 
                 <data android:host="install-config" />

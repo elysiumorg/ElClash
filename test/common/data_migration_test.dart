@@ -11,7 +11,7 @@ void main() {
 
   setUp(() {
     root = Directory.systemTemp.createTempSync('data_migration');
-    home = join(root.path, 'ElyClash');
+    home = join(root.path, 'ElClash');
     legacy = join(root.path, 'clashx');
   });
 
@@ -71,6 +71,29 @@ void main() {
       '{"new":true}',
     );
     expect(File(join(home, 'database.sqlite')).existsSync(), isFalse);
+  });
+
+  test('prefers the most recent Windows product directory', () async {
+    seedLegacy();
+    File(join(root.path, 'ElyClash', 'shared_preferences.json'))
+      ..createSync(recursive: true)
+      ..writeAsStringSync('{"recent":true}');
+
+    await migrateWindowsData(home: home);
+
+    expect(
+      File(join(home, 'shared_preferences.json')).readAsStringSync(),
+      '{"recent":true}',
+    );
+    expect(File(join(home, 'database.sqlite')).existsSync(), isFalse);
+  });
+
+  test('finds data from the original Windows product directory', () async {
+    seedLegacy();
+
+    await migrateWindowsData(home: home);
+
+    expect(File(join(home, 'database.sqlite')).existsSync(), isTrue);
   });
 
   test('does nothing when the old directory is missing', () async {

@@ -5,19 +5,28 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 
-/// 0.6.x on Windows kept its data under `%APPDATA%\com.follow\clashx`, the
-/// product name in the exe's VERSIONINFO that `path_provider_windows` reads.
-/// 0.7 renamed the product to ElyClash, so the app would start over in a
-/// fresh directory. Copies the old data into the new one once, on the first
-/// launch that finds the new directory empty; the old directory stays in
-/// place as a backup.
+/// Windows derives the data directory from the executable's product name.
+/// On first launch, copy data from the most recent previous name and keep
+/// the original directory as a backup.
 Future<void> migrateWindowsLegacyData() async {
   if (!Platform.isWindows) return;
+  await migrateWindowsData(home: await appPath.homeDirPath);
+}
+
+@visibleForTesting
+Future<void> migrateWindowsData({required String home}) async {
+  final previousHome = join(dirname(home), 'ElyClash');
   await _migrate(
-    home: await appPath.homeDirPath,
-    legacyHome: join(dirname(await appPath.homeDirPath), 'clashx'),
+    home: home,
+    legacyHome: await _hasData(previousHome)
+        ? previousHome
+        : join(dirname(home), 'clashx'),
   );
 }
+
+Future<bool> _hasData(String home) async =>
+    await File(join(home, 'shared_preferences.json')).exists() ||
+    await File(join(home, 'database.sqlite')).exists();
 
 @visibleForTesting
 Future<void> migrateLegacyData({
@@ -32,10 +41,7 @@ Future<void> _migrate({
   if (equals(legacyHome, home)) return;
   final legacy = Directory(legacyHome);
   if (!await legacy.exists()) return;
-  final hasData =
-      await File(join(home, 'shared_preferences.json')).exists() ||
-      await File(join(home, 'database.sqlite')).exists();
-  if (hasData) return;
+  if (await _hasData(home)) return;
   try {
     await _copyAll(legacy, Directory(home));
     commonPrint.log('Migrated data from $legacyHome to $home');

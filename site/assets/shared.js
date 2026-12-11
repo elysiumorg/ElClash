@@ -17,9 +17,9 @@ globalThis.FlClashSite = (() => {
 
   const STRINGS = {
     en: {
-      pageTitle: 'ElyClash – Clash Meta (mihomo) proxy client for Android, Windows, macOS and Linux',
+      pageTitle: 'ElClash – Clash Meta (mihomo) proxy client for Android, Windows, macOS and Linux',
       pageDescription:
-        'ElyClash is a free, open-source Clash Meta (mihomo) proxy client for Android, Windows, macOS and Linux, with rule routing, TUN mode and subscription import. No ads.',
+        'ElClash is a free, open-source Clash Meta (mihomo) proxy client for Android, Windows, macOS and Linux, with rule routing, TUN mode and subscription import. No ads.',
       skip: 'Skip to downloads',
       navDownload: 'Download',
       navChangelog: 'Changelog',
@@ -34,7 +34,7 @@ globalThis.FlClashSite = (() => {
       heroRelease: (v) => `${v} is out · See what’s new`,
       ctaDownload: (p) => `Download for ${p}`,
       ctaChoose: 'Choose a download',
-      ctaIos: 'ElyClash does not run on iOS. Pick a build for another device below.',
+      ctaIos: 'ElClash does not run on iOS. Pick a build for another device below.',
       fact1Title: 'mihomo core',
       fact1: 'Rule routing, proxy groups and TUN mode.',
       fact2Title: 'Subscriptions',
@@ -102,9 +102,9 @@ globalThis.FlClashSite = (() => {
       stars: (n) => `${n} stars on GitHub`,
     },
     zh: {
-      pageTitle: 'ElyClash – 基于 Clash Meta（mihomo）的多平台代理客户端，支持 Android、Windows、macOS、Linux',
+      pageTitle: 'ElClash – 基于 Clash Meta（mihomo）的多平台代理客户端，支持 Android、Windows、macOS、Linux',
       pageDescription:
-        'ElyClash 是免费开源的 Clash Meta（mihomo）代理客户端，支持 Android、Windows、macOS 与 Linux，提供规则分流、TUN 模式与订阅导入，没有广告。',
+        'ElClash 是免费开源的 Clash Meta（mihomo）代理客户端，支持 Android、Windows、macOS 与 Linux，提供规则分流、TUN 模式与订阅导入，没有广告。',
       skip: '跳到下载',
       navDownload: '下载',
       navChangelog: '更新日志',
@@ -119,7 +119,7 @@ globalThis.FlClashSite = (() => {
       heroRelease: (v) => `${v} 已发布 · 查看更新`,
       ctaDownload: (p) => `下载 ${p} 版`,
       ctaChoose: '选择下载版本',
-      ctaIos: 'ElyClash 不支持 iOS，可以在下方选择其他设备的版本。',
+      ctaIos: 'ElClash 不支持 iOS，可以在下方选择其他设备的版本。',
       fact1Title: 'mihomo 内核',
       fact1: '规则分流、代理组与 TUN 模式。',
       fact2Title: '订阅导入',

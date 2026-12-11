@@ -37,7 +37,7 @@ function structuredData(t, page) {
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: 'ElyClash',
+    name: 'ElClash',
     url: siteUrl + page.path,
     description: t.pageDescription,
     inLanguage: page.locale,

@@ -5,7 +5,7 @@ import 'package:args/args.dart';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
-const _appName = 'ElyClash';
+const _appName = 'ElClash';
 const _bundleId = 'com.follow.clashx';
 const _distDir = 'dist';
 
@@ -186,7 +186,7 @@ String createPackageTargets(String platform, String? customTargets) {
   return customTargets ?? _allTargets[platform]!;
 }
 
-/// `ElyClash-<platform>-<arch>` plus the format's extension; the release
+/// `ElClash-<platform>-<arch>` plus the format's extension; the release
 /// templates and the AUR package link these names.
 String artifactName(String platform, String arch, String extension) =>
     '$_appName-$platform-$arch$extension';
@@ -754,7 +754,7 @@ Future<void> _installTree(
 }
 
 /// dpkg-deb, rpmbuild and appimagetool record modes verbatim, and the Linux
-/// Helper refuses an `/opt/ElyClash` that a umask of 002 left group-writable.
+/// Helper refuses an `/opt/ElClash` that a umask of 002 left group-writable.
 void _normalizeModes(String root) {
   Process.runSync('chmod', ['-R', 'u+rwX,go+rX,go-w', root]);
 }
@@ -780,6 +780,8 @@ Future<void> _packageDeb(_Build build, String bundle) async {
   control.writeAsStringSync(
     [
       'Package: ${_appName.toLowerCase()}',
+      'Conflicts: elyclash',
+      'Replaces: elyclash',
       'Version: ${build.version}',
       'Section: ${config['section'] ?? 'x11'}',
       'Priority: ${config['priority'] ?? 'optional'}',
@@ -837,6 +839,8 @@ Future<void> _packageRpm(_Build build, String bundle) async {
     [
       ..._scripts(config, 'spec_macros'),
       'Name: ${_appName.toLowerCase()}',
+      'Obsoletes: elyclash',
+      'Provides: elyclash = %{version}-%{release}',
       'Version: ${build.version}',
       'Release: 1',
       'Summary: ${config['display_name'] ?? _appName}',

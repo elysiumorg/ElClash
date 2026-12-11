@@ -4,9 +4,9 @@
 
 </div>
 
-<p align="center"><img src="assets/images/icon.png" alt="ElyClash" width="128" height="128"></p>
+<p align="center"><img src="assets/images/icon.png" alt="ElClash" width="128" height="128"></p>
 
-# ElyClash
+# ElClash
 
 [![Downloads](https://img.shields.io/github/downloads/elysiumorg/ElyClash/total?style=flat-square&logo=github)](https://github.com/elysiumorg/ElyClash/releases/)
 [![Last Version](https://img.shields.io/github/release/elysiumorg/ElyClash/all.svg?style=flat-square)](https://github.com/elysiumorg/ElyClash/releases/)
@@ -14,7 +14,7 @@
 
 [![Channel](https://img.shields.io/badge/Telegram-Chat-blue?style=flat-square&logo=telegram)](https://t.me/FlClashX)
 
-基于 Mihomo 的多平台代理客户端 [FlClash](https://github.com/chen08209/FlClash) 的分支。ElyClash 延续了 FlClashX 项目，开源、无广告。旧名称的版本仍可在同一发布页面下载。为 VPN 服务商而做：订阅通过面板的响应头控制应用的外观和设置。
+基于 Mihomo 的多平台代理客户端 [FlClash](https://github.com/chen08209/FlClash) 的分支。ElClash 延续了 FlClashX 项目，开源、无广告。旧名称的版本仍可在同一发布页面下载。为 VPN 服务商而做：订阅通过面板的响应头控制应用的外观和设置。
 
 ## 功能
 
@@ -42,7 +42,7 @@
 
 🎯 **访问控制：** 「智能选择」让已安装的俄罗斯应用绕过 VPN，其他应用则走 VPN。配置中的 `tun.include-package` 和 `tun.exclude-package` 始终生效，并优先于手动选择的应用。
 
-🔗 **`elyclash://install-config` 链接** 无需确认即可直接添加配置，应用会给出提示。
+🔗 **`elclash://install-config` 链接** 无需确认即可直接添加配置，应用会给出提示。
 
 📺 **Android TV：** 「从剪贴板添加配置」按钮、配置选择器、通过二维码从手机发送配置。
 
@@ -74,10 +74,10 @@
 
 ## 使用
 
-**通过链接导入配置。** 打开下面这种链接会立即把订阅添加到 ElyClash，无需确认。`clash://`、`clashmeta://`、`flclash://`、`flclashx://` 和 `clashx://` 协议也受支持。
+**通过链接导入配置。** 打开下面这种链接会立即把订阅添加到 ElClash，无需确认。`clash://`、`clashmeta://`、`flclash://`、`flclashx://` 和 `clashx://` 协议也受支持。
 
 ```text
-elyclash://install-config?url=<URL 编码后的订阅链接>
+elclash://install-config?url=<URL 编码后的订阅链接>
 ```
 
 **在 Android 上自动化。** Tasker、MacroDroid 及类似应用可以通过以下 action 启动 activity 来启动、停止或切换 VPN：
@@ -121,8 +121,8 @@ sudo dnf install libayatana-appindicator-gtk3     # Fedora
 需要 [Flutter](https://docs.flutter.dev/get-started/install) 3.47（发布版本使用 3.47.6）、[Go](https://go.dev/dl/) 1.27，以及通过 rustup 安装的 [Rust](https://rustup.rs/)。除 Android 外，每个平台都要在各自的系统上构建；Android 可以在任何系统上构建。
 
 ```bash
-git clone https://github.com/elysiumorg/ElyClash.git
-cd ElyClash
+git clone https://github.com/elysiumorg/ElyClash.git ElClash
+cd ElClash
 flutter pub get
 dart setup.dart android   # 或 windows、macos、linux
 ```

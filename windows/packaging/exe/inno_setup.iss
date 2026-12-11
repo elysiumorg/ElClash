@@ -299,7 +299,9 @@ end;
 
 function HasLegacyDesktopShortcut(): Boolean;
 begin
-  Result := IsUpgrade and FileExists(ExpandConstant('{autodesktop}\FlClashX.lnk'));
+  Result := IsUpgrade and
+    (FileExists(ExpandConstant('{autodesktop}\FlClashX.lnk')) or
+     FileExists(ExpandConstant('{autodesktop}\ElyClash.lnk')));
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -312,9 +314,15 @@ begin
     if IsUpgrade then
     begin
       if FileExists(ExpandConstant('{autoprograms}\{{DISPLAY_NAME}}.lnk')) then
+      begin
         DeleteFile(ExpandConstant('{autoprograms}\FlClashX.lnk'));
+        DeleteFile(ExpandConstant('{autoprograms}\ElyClash.lnk'));
+      end;
       if FileExists(ExpandConstant('{autodesktop}\{{DISPLAY_NAME}}.lnk')) then
+      begin
         DeleteFile(ExpandConstant('{autodesktop}\FlClashX.lnk'));
+        DeleteFile(ExpandConstant('{autodesktop}\ElyClash.lnk'));
+      end;
     end;
     if HelperHeld then
       RunHidden('sc.exe', 'config "' + HelperService + '" DisplayName= "{{DISPLAY_NAME}} Helper"');

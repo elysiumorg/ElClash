@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/images/icon.png" alt="Логотип ElyClash" width="128" height="128">
+  <img src="assets/images/icon.png" alt="Логотип ElClash" width="128" height="128">
 </p>
 
-<h1 align="center">ElyClash</h1>
+<h1 align="center">ElClash</h1>
 
 <p align="center">Прокси-клиент на базе mihomo для Android, Windows, macOS и Linux</p>
 
@@ -15,7 +15,7 @@
   <a href="README_ZH.md">简体中文</a>
 </p>
 
-Подключите свою подписку или локальный Clash YAML, выберите сервер и управляйте тем, какой трафик идёт через прокси. ElyClash продолжает проект FlClashX. Установочные файлы публикуются с префиксом `ElyClash`.
+Подключите свою подписку или локальный Clash YAML, выберите сервер и управляйте тем, какой трафик идёт через прокси. ElClash продолжает проект FlClashX. Установочные файлы публикуются с префиксом `ElClash`.
 
 ## Возможности
 
@@ -54,7 +54,7 @@
 sudo /usr/lib/flclashx-elysium/FlClashXHelperService install
 
 # Debian / Ubuntu (.deb)
-sudo /opt/ElyClash/FlClashXHelperService install
+sudo /opt/ElClash/FlClashXHelperService install
 
 systemctl status flclashx-helper.service
 ```
@@ -63,7 +63,7 @@ systemctl status flclashx-helper.service
 
 ### Ссылки и автоматизация
 
-Чтобы открыть импорт подписки из браузера, используйте `elyclash://install-config?url=<закодированный URL подписки>`. Схемы `clash://`, `clashmeta://`, `flclash://`, `flclashx://` и `clashx://` тоже поддерживаются.
+Чтобы открыть импорт подписки из браузера, используйте `elclash://install-config?url=<закодированный URL подписки>`. Схемы `clash://`, `clashmeta://`, `flclash://`, `flclashx://` и `clashx://` тоже поддерживаются.
 
 На Android для автоматизации можно использовать действия `com.follow.clashx.action.START`, `com.follow.clashx.action.STOP` и `com.follow.clashx.action.TOGGLE`.
 
@@ -76,8 +76,8 @@ systemctl status flclashx-helper.service
 Понадобятся Flutter, Go и Rust. Версии Flutter и Go указаны в [конфигурации CI](.github/workflows/build.yaml). Десктопные сборки выполняются на соответствующей ОС. Для Android нужны Android SDK и NDK, для Windows-установщика — Inno Setup 6, для macOS DMG — Xcode и Node.js.
 
 ```bash
-git clone https://github.com/elysiumorg/ElyClash.git
-cd ElyClash
+git clone https://github.com/elysiumorg/ElyClash.git ElClash
+cd ElClash
 flutter pub get
 dart setup.dart android
 ```
@@ -88,4 +88,4 @@ dart setup.dart android
 
 Сообщайте об ошибках и предлагайте улучшения в [GitHub Issues](https://github.com/elysiumorg/ElyClash/issues).
 
-ElyClash основан на [FlClashX](https://github.com/flclashx/FlClashX) и [FlClash](https://github.com/chen08209/FlClash). Исходный код распространяется под лицензией [GPL-3.0](LICENSE).
+ElClash основан на [FlClashX](https://github.com/flclashx/FlClashX) и [FlClash](https://github.com/chen08209/FlClash). Исходный код распространяется под лицензией [GPL-3.0](LICENSE).

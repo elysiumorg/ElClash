@@ -238,7 +238,7 @@ void main() {
       return pending;
     }
 
-    test('identifies ElyClash in the subscription request', () async {
+    test('identifies ElClash in the subscription request', () async {
       server.listen((request) {
         request.response.write(
           request.headers.value(HttpHeaders.userAgentHeader),
@@ -247,7 +247,7 @@ void main() {
       });
 
       final response = await fetch();
-      expect(utf8.decode(response.data!), startsWith('ElyClash/v0.5.0 '));
+      expect(utf8.decode(response.data!), startsWith('ElClash/v0.5.0 '));
     });
 
     test('that answers with part of the file is refused', () async {

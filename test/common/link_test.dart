@@ -106,7 +106,7 @@ void main() {
     () async {
       linkManager.seedInitialLink([
         '--verbose',
-        'elyclash://install-config?url=https://example.com/a.yaml',
+        'elclash://install-config?url=https://example.com/a.yaml',
       ]);
 
       expect(received, isEmpty);
@@ -155,6 +155,7 @@ void main() {
         'flclash',
         'flclashx',
         'clashx',
+        'elclash',
         'elyclash',
       ]) {
         expect(

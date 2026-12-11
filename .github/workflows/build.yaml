@@ -588,7 +588,7 @@ jobs:
             xcrun stapler validate "$dmg"
             spctl --assess --type open --context context:primary-signature -vv "$dmg"
           done
-          spctl --assess --type execute -vv build/macos/Build/Products/Release/ElyClash.app
+          spctl --assess --type execute -vv build/macos/Build/Products/Release/ElClash.app
           rm "$key"
 
       - name: Upload
@@ -654,13 +654,13 @@ jobs:
         run: |
           missing=()
           for file in \
-            ElyClash-android-arm64-v8a.apk ElyClash-android-armeabi-v7a.apk \
-            ElyClash-android-universal.apk ElyClash-android-x86_64.apk \
-            ElyClash-linux-amd64.AppImage ElyClash-linux-amd64.deb ElyClash-linux-amd64.rpm \
-            ElyClash-linux-arm64.AppImage ElyClash-linux-arm64.deb ElyClash-linux-arm64.rpm \
-            ElyClash-macos-amd64.dmg ElyClash-macos-arm64.dmg \
-            ElyClash-windows-amd64-setup.exe ElyClash-windows-amd64.zip \
-            ElyClash-windows-arm64-setup.exe ElyClash-windows-arm64.zip; do
+            ElClash-android-arm64-v8a.apk ElClash-android-armeabi-v7a.apk \
+            ElClash-android-universal.apk ElClash-android-x86_64.apk \
+            ElClash-linux-amd64.AppImage ElClash-linux-amd64.deb ElClash-linux-amd64.rpm \
+            ElClash-linux-arm64.AppImage ElClash-linux-arm64.deb ElClash-linux-arm64.rpm \
+            ElClash-macos-amd64.dmg ElClash-macos-arm64.dmg \
+            ElClash-windows-amd64-setup.exe ElClash-windows-amd64.zip \
+            ElClash-windows-arm64-setup.exe ElClash-windows-arm64.zip; do
             [ -f "dist/$file" ] || missing+=("$file")
           done
           if [ "${#missing[@]}" -gt 0 ]; then
@@ -707,7 +707,7 @@ jobs:
           fi
 
       # Arch packages are repacks of the matching .deb files.  Publish them
-      # under the same ElyClash-platform-architecture convention as every
+      # under the same ElClash-platform-architecture convention as every
       # other release asset; a pre-release tag carries a hyphen its pkgver
       # cannot hold.
       - name: Build the Arch packages
@@ -722,7 +722,7 @@ jobs:
             work="$RUNNER_TEMP/archpkg-$target"
             rm -rf "$work"
             mkdir -p "$work"
-            deb="ElyClash-linux-$target.deb"
+            deb="ElClash-linux-$target.deb"
             cp "dist/$deb" "$work/"
             cp aur/flclashx-elysium-git/PKGBUILD "$work/"
             cp aur/flclashx-elysium-git/flclashx-elysium-git.install "$work/"
@@ -745,9 +745,9 @@ jobs:
               "sed 's/^CARCH=.*/CARCH=$pkg_arch/' /etc/makepkg.conf > /tmp/makepkg.conf && useradd -m -u $(id -u) builder && chown -R builder:builder /pkg && su builder -c 'cd /pkg && makepkg --config /tmp/makepkg.conf --nodeps --noconfirm --ignorearch'"
             package=$(find "$work" -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)
             test -n "$package"
-            mv "$package" "dist/ElyClash-linux-$target.pkg"
+            mv "$package" "dist/ElClash-linux-$target.pkg"
           done
-          ls -l dist/ElyClash-linux-*.pkg
+          ls -l dist/ElClash-linux-*.pkg
 
       - name: Generate sha256
         if: ${{ env.IS_STABLE == 'true' }}
@@ -835,10 +835,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/aur-assets
-          gh release download "$GITHUB_REF_NAME" -p "ElyClash-linux-amd64.deb" -D /tmp/aur-assets -R "$GITHUB_REPOSITORY"
-          echo "sha_x86=$(sha256sum /tmp/aur-assets/ElyClash-linux-amd64.deb | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          if gh release download "$GITHUB_REF_NAME" -p "ElyClash-linux-arm64.deb" -D /tmp/aur-assets -R "$GITHUB_REPOSITORY" 2>/dev/null; then
-            echo "sha_arm=$(sha256sum /tmp/aur-assets/ElyClash-linux-arm64.deb | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          gh release download "$GITHUB_REF_NAME" -p "ElClash-linux-amd64.deb" -D /tmp/aur-assets -R "$GITHUB_REPOSITORY"
+          echo "sha_x86=$(sha256sum /tmp/aur-assets/ElClash-linux-amd64.deb | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          if gh release download "$GITHUB_REF_NAME" -p "ElClash-linux-arm64.deb" -D /tmp/aur-assets -R "$GITHUB_REPOSITORY" 2>/dev/null; then
+            echo "sha_arm=$(sha256sum /tmp/aur-assets/ElClash-linux-arm64.deb | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
             echo "has_arm=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_arm=false" >> "$GITHUB_OUTPUT"

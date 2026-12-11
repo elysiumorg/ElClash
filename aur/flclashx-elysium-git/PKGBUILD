@@ -1,13 +1,13 @@
 # Maintainer: qann1st <qann1st@users.noreply.github.com>
 
 pkgname=flclashx-elysium-git
-_pkgname=ElyClash
+_pkgname=ElClash
 pkgver=0.5.9
 pkgrel=1
 # The release the .deb files come from; the publish workflow rewrites this line
 # so the package can follow either a stable tag or a vX.Y.Z-pre.N one.
 _tag="v${pkgver}"
-pkgdesc="ElyClash with Elysium-Core | A multi-platform proxy client based on ClashMeta, simple and easy to use, open-source and ad-free."
+pkgdesc="ElClash with Elysium-Core | A multi-platform proxy client based on ClashMeta, simple and easy to use, open-source and ad-free."
 arch=('aarch64' 'x86_64')
 url="https://github.com/elysiumorg/ElyClash"
 license=('GPL-3.0')

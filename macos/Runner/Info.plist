@@ -34,6 +34,7 @@
 				<string>flclash</string>
 				<string>flclashx</string>
 				<string>clashx</string>
+				<string>elclash</string>
 				<string>elyclash</string>
 			</array>
 		</dict>
@@ -49,6 +50,6 @@
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>ElyClash needs location access to detect WiFi network name for connectivity features.</string>
+	<string>ElClash needs location access to detect WiFi network name for connectivity features.</string>
 </dict>
 </plist>

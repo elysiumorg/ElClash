@@ -9,7 +9,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:material_ui/material_ui.dart';
 
-const appName = 'ElyClash';
+const appName = 'ElClash';
 // Keeps existing backups, logs, autostart entries and network settings.
 const legacyAppName = 'FlClashX';
 const appHelperService = 'FlClashXHelperService';

@@ -11,6 +11,7 @@ const protocolSchemes = [
   'flclash',
   'flclashx',
   'clashx',
+  'elclash',
   'elyclash',
 ];
 

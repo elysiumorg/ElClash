@@ -77,18 +77,18 @@ hooks:
     test('names artifacts by platform and architecture', () {
       expect(
         setup.artifactName('windows', 'amd64', '-setup.exe'),
-        'ElyClash-windows-amd64-setup.exe',
+        'ElClash-windows-amd64-setup.exe',
       );
       expect(
         setup.artifactName('android', 'arm64-v8a', '.apk'),
-        'ElyClash-android-arm64-v8a.apk',
+        'ElClash-android-arm64-v8a.apk',
       );
     });
 
     test('signs the code inside the macOS app before the app', () {
       final root = Directory.systemTemp.createTempSync('setup_sign');
       addTearDown(() => root.deleteSync(recursive: true));
-      final app = p.join(root.path, 'ElyClash.app');
+      final app = p.join(root.path, 'ElClash.app');
       String at(String path) => p.joinAll([app, ...path.split('/')]);
       for (final dir in [
         'Contents/Frameworks/FlutterMacOS.framework',
@@ -99,7 +99,7 @@ hooks:
         Directory(at(dir)).createSync(recursive: true);
       }
       for (final file in [
-        'Contents/MacOS/ElyClash',
+        'Contents/MacOS/ElClash',
         'Contents/MacOS/FlClashCore',
         'Contents/Frameworks/Info.plist',
       ]) {
@@ -168,7 +168,7 @@ hooks:
         arch: 'amd64',
         sourceDir: r'C:\build',
         outputDir: r'C:\dist',
-        outputBaseName: 'ElyClash-windows-amd64-setup',
+        outputBaseName: 'ElClash-windows-amd64-setup',
         rootDir: r'C:\repo',
       );
       expect(script, contains('AppId=ABC'));
@@ -212,7 +212,7 @@ hooks:
       ).readAsStringSync();
 
       expect(config, contains('app_id: D915C0D1-2F5B-4676-97D5-6D55F3EF45A4'));
-      expect(config, contains('display_name: ElyClash'));
+      expect(config, contains('display_name: ElClash'));
       expect(
         script,
         contains(r"FileExists(ExpandConstant('{autodesktop}\FlClashX.lnk'))"),

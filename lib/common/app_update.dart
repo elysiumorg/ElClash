@@ -34,13 +34,13 @@ const forceWindowVisibleAfterUpdateArgument = '--show-after-update';
 ///   "notes": "- What changed\n- What else changed",
 ///   "page": "https://example.com/download",
 ///   "urls": {
-///     "windows-amd64": "https://bucket/ElyClash-windows-amd64-setup.exe",
-///     "windows-arm64": "https://bucket/ElyClash-windows-arm64-setup.exe",
-///     "macos-arm64": "https://bucket/ElyClash-macos-arm64.dmg",
-///     "macos-amd64": "https://bucket/ElyClash-macos-amd64.dmg",
-///     "linux-amd64": "https://bucket/ElyClash-linux-amd64.AppImage",
-///     "linux-arm64": "https://bucket/ElyClash-linux-arm64.AppImage",
-///     "android": "https://bucket/ElyClash-android-universal.apk"
+///     "windows-amd64": "https://bucket/ElClash-windows-amd64-setup.exe",
+///     "windows-arm64": "https://bucket/ElClash-windows-arm64-setup.exe",
+///     "macos-arm64": "https://bucket/ElClash-macos-arm64.dmg",
+///     "macos-amd64": "https://bucket/ElClash-macos-amd64.dmg",
+///     "linux-amd64": "https://bucket/ElClash-linux-amd64.AppImage",
+///     "linux-arm64": "https://bucket/ElClash-linux-arm64.AppImage",
+///     "android": "https://bucket/ElClash-android-universal.apk"
 ///   },
 ///   "sha256s": {"windows-amd64": "…", "macos-arm64": "…"},
 ///   "sha256": "…"
@@ -77,11 +77,11 @@ class AppUpdate {
 
 /// The name the release builder gives an asset for [platform] and [arch].
 String expectedAssetName(String platform, String arch) => switch (platform) {
-  'windows' => 'ElyClash-windows-$arch-setup.exe',
-  'android' => 'ElyClash-android-universal.apk',
-  'macos' => 'ElyClash-macos-$arch.dmg',
-  'linux' => 'ElyClash-linux-$arch.AppImage',
-  _ => 'ElyClash-$platform-$arch',
+  'windows' => 'ElClash-windows-$arch-setup.exe',
+  'android' => 'ElClash-android-universal.apk',
+  'macos' => 'ElClash-macos-$arch.dmg',
+  'linux' => 'ElClash-linux-$arch.AppImage',
+  _ => 'ElClash-$platform-$arch',
 };
 
 /// Reads a manifest and answers with the update to install, or null when the
@@ -467,14 +467,14 @@ class AppUpdateService {
     final directory = await getTemporaryDirectory();
     final setup = await _download(
       update,
-      p.join(directory.path, 'ElyClash-update-setup.exe'),
+      p.join(directory.path, 'ElClash-update-setup.exe'),
       onProgress: onProgress,
     );
     if (setup == null) return UpdateInstallResult.downloadFailed;
 
     // Setup keeps the Helper running until it is ready to replace the files.
-    final script = File(p.join(directory.path, 'ElyClash-update.ps1'));
-    final log = File(p.join(directory.path, 'ElyClash-update.log'));
+    final script = File(p.join(directory.path, 'ElClash-update.ps1'));
+    final log = File(p.join(directory.path, 'ElClash-update.log'));
     await script.writeAsString(
       buildWindowsUpdateLauncher(
         appPid: pid,
@@ -589,7 +589,7 @@ class AppUpdateService {
     final directory = await getTemporaryDirectory();
     final downloaded = await _download(
       update,
-      p.join(directory.path, 'ElyClash-update.AppImage'),
+      p.join(directory.path, 'ElClash-update.AppImage'),
       onProgress: onProgress,
     );
     if (downloaded == null) return UpdateInstallResult.downloadFailed;
@@ -640,7 +640,7 @@ class AppUpdateService {
     final directory = await getTemporaryDirectory();
     final dmg = await _download(
       update,
-      p.join(directory.path, 'ElyClash-update.dmg'),
+      p.join(directory.path, 'ElClash-update.dmg'),
       onProgress: onProgress,
     );
     if (dmg == null) return UpdateInstallResult.downloadFailed;
@@ -716,7 +716,7 @@ class AppUpdateService {
     }
   }
 
-  /// /Applications/ElyClash.app/Contents/MacOS/ElyClash -> .../ElyClash.app
+  /// /Applications/ElClash.app/Contents/MacOS/ElClash -> .../ElClash.app
   static String? _macAppBundlePath() {
     var path = Platform.resolvedExecutable;
     for (var i = 0; i < 3; i++) {
