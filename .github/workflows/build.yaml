@@ -54,10 +54,10 @@ jobs:
     if: &checks >-
       inputs.upload_only != true &&
       (github.event_name == 'workflow_dispatch' || !github.event.repository.private)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -120,10 +120,10 @@ jobs:
   plugins:
     name: Plugins
     if: *checks
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v5
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -151,11 +151,11 @@ jobs:
       matrix:
         include:
           - platform: linux
-            os: blacksmith-4vcpu-ubuntu-2404
+            os: ubuntu-24.04
           - platform: windows
-            os: blacksmith-4vcpu-windows-2025
+            os: windows-2025
           - platform: macos
-            os: blacksmith-6vcpu-macos-26
+            os: macos-26
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -211,10 +211,10 @@ jobs:
   go:
     name: Go core
     if: *checks
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v5
 
       - name: Setup Go
         uses: actions/setup-go@v6
@@ -253,10 +253,10 @@ jobs:
   android:
     name: Android unit tests
     if: *checks
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v5
 
       - name: Setup Go
         uses: actions/setup-go@v6
@@ -317,10 +317,10 @@ jobs:
   rust:
     name: Rust
     if: *checks
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v5
 
       - name: Setup Rust cache
         uses: Swatinem/rust-cache@v2
@@ -343,7 +343,7 @@ jobs:
   windows-helper-test:
     name: Windows helper test
     if: *checks
-    runs-on: blacksmith-4vcpu-windows-2025
+    runs-on: windows-2025
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -383,9 +383,9 @@ jobs:
       matrix:
         include:
           - platform: android
-            os: blacksmith-4vcpu-ubuntu-2404
+            os: ubuntu-24.04
           - platform: windows
-            os: blacksmith-4vcpu-windows-2025
+            os: windows-2025
             arch: amd64
           # Build against Ubuntu 22.04 libraries for older Linux hosts.
           - platform: linux
@@ -402,13 +402,12 @@ jobs:
           - platform: macos
             os: ${{ inputs.macos_runner || 'blacksmith-6vcpu-macos-26' }}
             arch: arm64
-          # Blacksmith Windows runners are x64.
           - platform: windows
             os: windows-11-arm
             arch: arm64
             flutter-channel: master
           - platform: linux
-            os: blacksmith-4vcpu-ubuntu-2404-arm
+            os: ubuntu-24.04-arm
             arch: arm64
             flutter-channel: master
 
@@ -616,12 +615,12 @@ jobs:
          !contains(needs.*.result, 'failure') &&
          !contains(needs.*.result, 'cancelled'))
       )
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     env:
       RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
     steps:
       - name: Checkout
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
           ref: ${{ inputs.release_tag || github.ref }}
@@ -793,10 +792,10 @@ jobs:
     needs: [ upload ]
     # The AUR package belongs to upstream; this fork has no AUR_SSH_PRIVATE_KEY.
     if: false
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v5
 
       - name: Setup SSH for AUR
         env:
@@ -887,10 +886,10 @@ jobs:
     # Posts as long as the GitHub release succeeded, whatever AUR did.
     # Disabled: this fork has no Telegram bot secrets.
     if: false
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
