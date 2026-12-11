@@ -458,6 +458,11 @@ jobs:
           choco install innosetup -y
           echo "C:\Program Files (x86)\Inno Setup 6" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
+      - name: Install unzip for Flutter
+        if: matrix.platform == 'windows' && matrix.arch == 'amd64'
+        shell: pwsh
+        run: choco install unzip --yes --no-progress
+
       # Stable publishes no Windows or Linux arm64 archive; master makes the action
       # clone the SDK at the pinned tag and let it fetch the host's own Dart SDK.
       - name: Setup Flutter
@@ -603,6 +608,7 @@ jobs:
 
   upload:
     permissions:
+      actions: read
       contents: write
     needs: [ build, dart, plugins, go, android, rust, windows-helper-test ]
     # The checks are skipped where the repository is private, so a skipped one
