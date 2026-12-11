@@ -144,7 +144,11 @@ jobs:
 
   desktop:
     name: Desktop ${{ matrix.platform }}
-    if: inputs.upload_only != true && inputs.checks_only != true && (github.event_name == 'workflow_dispatch' || !github.event.repository.private) && !(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
+    if: >-
+      inputs.upload_only != true && inputs.checks_only != true &&
+      !inputs.build_platforms &&
+      (github.event_name == 'workflow_dispatch' || !github.event.repository.private) &&
+      !(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -155,7 +159,7 @@ jobs:
           - platform: windows
             os: windows-2025
           - platform: macos
-            os: macos-26
+            os: ${{ inputs.macos_runner || 'blacksmith-6vcpu-macos-26' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -176,6 +180,11 @@ jobs:
             services/helper
             plugins/rust_api/rust
           cache-directories: .dart_tool/hooks_runner
+
+      - name: Install unzip for Flutter
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: choco install unzip --yes --no-progress
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -397,7 +406,7 @@ jobs:
           # right-click Open, while the in-app updater replaces the bundle with
           # no prompt (the DMG it downloads never gets the quarantine flag).
           - platform: macos
-            os: macos-26-intel
+            os: macos-26-intel # The Intel build needs an x64 host; Blacksmith uses Apple Silicon.
             arch: amd64
           - platform: macos
             os: ${{ inputs.macos_runner || 'blacksmith-6vcpu-macos-26' }}
