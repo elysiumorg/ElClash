@@ -2,8 +2,9 @@
 
 package core
 
-import "github.com/metacubex/mihomo/transport/zapret2"
+var zapret2WorkerRSS = func() uint64 { return 0 }
 
-func zapret2WorkerRSS() uint64 {
-	return zapret2.WorkerRSS()
+// SetZapret2WorkerRSS registers the worker RSS reader before the server starts.
+func SetZapret2WorkerRSS(readRSS func() uint64) {
+	zapret2WorkerRSS = readRSS
 }

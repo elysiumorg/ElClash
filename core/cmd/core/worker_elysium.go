@@ -3,11 +3,16 @@
 package main
 
 import (
+	"core"
 	"fmt"
 	"os"
 
 	"github.com/metacubex/mihomo/transport/zapret2"
 )
+
+func init() {
+	core.SetZapret2WorkerRSS(zapret2.WorkerRSS)
+}
 
 func runWorkerMode(args []string) bool {
 	if len(args) != 1 || args[0] != "--"+zapret2.WorkerFlag {
