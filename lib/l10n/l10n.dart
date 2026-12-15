@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import 'intl/messages_all.dart';
@@ -1746,6 +1746,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Speed and server in notification`
+  String get showNotificationStats {
+    return Intl.message(
+      'Speed and server in notification',
+      name: 'showNotificationStats',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Pure black mode`
   String get pureBlackMode {
     return Intl.message(
@@ -2506,6 +2516,26 @@ class AppLocalizations {
     );
   }
 
+  /// `Disable Fake-IP mapping`
+  String get fakeipDisableMapping {
+    return Intl.message(
+      'Disable Fake-IP mapping',
+      name: 'fakeipDisableMapping',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Disable Fake-IP mapping stops restoring the domain of connections to the real IPs that filtered domains resolve to.`
+  String get fakeipDisableMappingDesc {
+    return Intl.message(
+      'Disable Fake-IP mapping stops restoring the domain of connections to the real IPs that filtered domains resolve to.',
+      name: 'fakeipDisableMappingDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Fake-IP TTL`
   String get fakeipTtl {
     return Intl.message('Fake-IP TTL', name: 'fakeipTtl', desc: '', args: []);
@@ -2661,10 +2691,10 @@ class AppLocalizations {
     );
   }
 
-  /// `To find bugs the app collects technical data through Google Firebase: crash reports, the app and system versions, the device model and anonymised statistics on feature use.\n\nSubscription links, configuration contents, servers, visited sites, connections, traffic and logs are never collected or sent anywhere. They stay on your device only.`
+  /// `Configured builds send crash reports, device and app version information, and categories of core errors to Google Firebase Crashlytics. Raw core messages, subscription URLs and configuration contents stay on your device.`
   String get disclaimerPrivacyContent {
     return Intl.message(
-      'To find bugs the app collects technical data through Google Firebase: crash reports, the app and system versions, the device model and anonymised statistics on feature use.\n\nSubscription links, configuration contents, servers, visited sites, connections, traffic and logs are never collected or sent anywhere. They stay on your device only.',
+      'Configured builds send crash reports, device and app version information, and categories of core errors to Google Firebase Crashlytics. Raw core messages, subscription URLs and configuration contents stay on your device.',
       name: 'disclaimerPrivacyContent',
       desc: '',
       args: [],

@@ -2,22 +2,24 @@
 // behind a group url are checked, in the spirit of Xray's
 // burstObservatory.pingConfig.
 //
-// The delay of a node still comes from the group url, measured as before
+// For an HTTP profile, the delay of a node comes from the group url
 // (HEAD, unified-delay). A profile adds a check of its destination after
 // it: the node is alive only when that request answers in time, so a node
 // that sends headers and then stalls on the body counts as dead. It also
 // spreads the checks over a cycle at random moments and, with sampling,
 // judges a node by a window of results instead of the last one.
 //
-// A profile belongs to the url it is keyed by: every check of that url,
+// An HTTP profile belongs to the url it is keyed by: every check of that url,
 // whichever group, provider or API call asks for it, runs by the profile.
 // The url stays the key of the delay history, so the API and the apps
-// see the same testUrl as without a profile.
+// see the same testUrl as without a profile. Specialized profiles belong
+// to one URLTest group, which owns their scheduling and history.
 package pingconfig
 
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/url"
 	"strconv"
 	"strings"
@@ -42,8 +44,9 @@ const (
 	defaultTimeout  = 5000 * time.Millisecond
 )
 
-// Profile is the ping-config of one group url.
+// Profile is the ping-config of a group.
 type Profile struct {
+	Service *ServiceConfig
 	// URL is the group url the profile is keyed by; its delay is the one
 	// a node reports.
 	URL string
@@ -51,9 +54,9 @@ type Profile struct {
 	Destination string
 	// Method is MethodHEAD or MethodGET, for Destination.
 	Method string
-	// Interval is the base interval: a cycle is Interval × Sampling.
+	// Interval is the base check interval.
 	Interval time.Duration
-	// Sampling is how many checks of each node a cycle makes.
+	// Sampling is the HTTP cycle sample count or the service history limit.
 	Sampling int
 	// Timeout bounds the request to Destination.
 	Timeout time.Duration
@@ -76,6 +79,9 @@ type Defaults struct {
 }
 
 type rawProfile struct {
+	Type    string        `ping:"type,omitempty"`
+	YouTube YouTubeConfig `ping:"youtube,omitempty"`
+
 	Destination  string `ping:"destination,omitempty"`
 	Interval     any    `ping:"interval,omitempty"`
 	Sampling     int    `ping:"sampling,omitempty"`
@@ -93,7 +99,7 @@ func Parse(raw map[string]any, d Defaults, warn func(format string, args ...any)
 	if err := decoder.Decode(raw, &r); err != nil {
 		return nil, fmt.Errorf("ping-config: %w", err)
 	}
-	if d.URL == "" {
+	if d.URL == "" && (r.Type == "" || r.Type == "http") {
 		return nil, fmt.Errorf("ping-config: the group has no url")
 	}
 
@@ -108,8 +114,36 @@ func Parse(raw map[string]any, d Defaults, warn func(format string, args ...any)
 	if p.Destination == "" {
 		p.Destination = d.URL
 	}
-	if err := checkURL("destination", p.Destination); err != nil {
-		return nil, err
+	switch r.Type {
+	case "", "http":
+		if err := checkURL("destination", p.Destination); err != nil {
+			return nil, err
+		}
+	case "youtube":
+		if r.Connectivity != "" || r.HTTPMethod != "" {
+			return nil, fmt.Errorf("ping-config: %s does not support connectivity or http-method", r.Type)
+		}
+		service, err := parseService(r)
+		if err != nil {
+			return nil, err
+		}
+		p.Service = service
+		p.Destination = strings.TrimSpace(r.Destination)
+		if p.Destination != "" {
+			id, err := youtubeVideoID(p.Destination)
+			if err != nil {
+				return nil, err
+			}
+			if service.YouTube.VideoID != "" && service.YouTube.VideoID != id {
+				return nil, fmt.Errorf("ping-config: youtube destination and video-id disagree")
+			}
+			service.YouTube.VideoID = id
+		}
+		if service.YouTube.VideoID == "" {
+			return nil, fmt.Errorf("ping-config: youtube requires video-id or a public watch URL")
+		}
+	default:
+		return nil, fmt.Errorf("ping-config: unsupported type %q", r.Type)
 	}
 	if p.Connectivity != "" {
 		if err := checkURL("connectivity", p.Connectivity); err != nil {
@@ -155,6 +189,12 @@ func Parse(raw map[string]any, d Defaults, warn func(format string, args ...any)
 	}
 	if p.Timeout == 0 {
 		p.Timeout = defaultTimeout
+		if p.Service != nil {
+			p.Timeout = 15 * time.Second
+		}
+	}
+	if p.Service != nil && (p.Timeout <= 0 || p.Interval > time.Duration(math.MaxInt64)/2/time.Duration(p.Sampling)) {
+		return nil, fmt.Errorf("ping-config: service timeout or sampling window is out of range")
 	}
 	return p, nil
 }
@@ -198,8 +238,8 @@ func parseDuration(field string, v any, unit time.Duration) (time.Duration, erro
 	default:
 		return 0, fmt.Errorf("ping-config: %s %v is not a duration", field, v)
 	}
-	if n < 0 {
-		return 0, fmt.Errorf("ping-config: %s %v is negative", field, v)
+	if math.IsNaN(n) || n < 0 || n*float64(unit) >= float64(math.MaxInt64) {
+		return 0, fmt.Errorf("ping-config: %s duration is out of range", field)
 	}
 	return time.Duration(n * float64(unit)), nil
 }
@@ -277,6 +317,12 @@ func (p *Profile) MarshalJSON() ([]byte, error) {
 		"sampling":    p.Sampling,
 		"timeout":     int64(p.Timeout / time.Millisecond),
 		"httpMethod":  p.Method,
+	}
+	if p.Service != nil {
+		delete(m, "httpMethod")
+		m["type"] = p.Service.Type
+		m["youtube"] = p.Service.YouTube
+
 	}
 	if p.Connectivity != "" {
 		m["connectivity"] = p.Connectivity

@@ -57,7 +57,7 @@ The app reads the HTTP headers of the response that serves the subscription and 
 <details>
 <summary><strong>What the app sends</strong></summary>
 
-Every subscription download goes with `User-Agent: ElClash/v<version> core/<core>/v<core version> Platform/<os>`, where `<core>` is `Elysium-Core` on Windows and `Prizrak-Core` elsewhere, e.g. `ElClash/v0.6.11 core/Elysium-Core/v1.19.34-r7 Platform/windows` on Windows x64 or `ElClash/v0.6.11 core/Prizrak-Core/v1.19.34-r4 Platform/android` on Android.
+Every subscription download goes with `User-Agent: ElClash/v<version> core/<core>/v<core version> Platform/<os>`, where `<core>` is `Elysium-Core` on Windows and `Prizrak-Core` elsewhere, e.g. `ElClash/v0.6.11 core/Elysium-Core/v1.19.35-r2 Platform/windows` on Windows x64 or `ElClash/v0.6.11 core/Prizrak-Core/v1.19.35-r1 Platform/android` on Android.
 
 When "Send HWID" is on for the profile (on by default), these are added:
 

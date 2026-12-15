@@ -95,3 +95,7 @@ func UpdateDns(value string) {
 func ResetNetwork() {
 	core.ResetNetwork()
 }
+
+func NotificationStats(group string, onlyStatisticsProxy bool) string {
+	return core.NotificationStatsJSON(group, onlyStatisticsProxy)
+}

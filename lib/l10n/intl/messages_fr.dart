@@ -732,7 +732,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage("Licence"),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "Pour trouver les bugs, l’application collecte des données techniques via Google Firebase : rapports de plantage, versions de l’application et du système, modèle de l’appareil et statistiques anonymisées d’utilisation des fonctions.\n\nLes liens d’abonnement, le contenu des configurations, les serveurs, les sites visités, les connexions, le trafic et les journaux ne sont jamais collectés ni envoyés. Ils restent uniquement sur votre appareil.",
+      "Les versions configurées envoient à Google Firebase Crashlytics les rapports de plantage, les informations sur l’appareil et la version de l’application, ainsi que les catégories d’erreurs du moteur. Les messages complets du moteur, les liens d’abonnement et la configuration restent sur votre appareil.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
       "Vos données",
@@ -856,6 +856,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "fade": MessageLookupByLibrary.simpleMessage("Fondu"),
     "failedCount": m28,
     "failedItem": m29,
+    "fakeipDisableMapping": MessageLookupByLibrary.simpleMessage(
+      "Désactiver le mappage Fake-IP",
+    ),
+    "fakeipDisableMappingDesc": MessageLookupByLibrary.simpleMessage(
+      "Désactiver le mappage Fake-IP ne restitue plus le domaine des connexions vers les IP réelles des domaines filtrés.",
+    ),
     "fakeipFilter": MessageLookupByLibrary.simpleMessage("Filtre Fake-IP"),
     "fakeipFilterMode": MessageLookupByLibrary.simpleMessage(
       "Mode du filtre Fake-IP",
@@ -1023,9 +1029,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "inputRuleContent": MessageLookupByLibrary.simpleMessage(
       "Saisissez le contenu de la règle",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "L’autorisation de la liste des apps a été refusée ; les apps installées ne peuvent donc pas être listées. Veuillez l’accorder manuellement dans les réglages du système.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "L’autorisation de la liste des apps a été refusée ; les apps installées ne peuvent donc pas être listées. Veuillez l’accorder manuellement dans les réglages du système.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Ce système masque la liste des apps installées tant que l’autorisation n’est pas accordée. Accordez-la pour configurer le proxy par app.",
     ),
@@ -1250,11 +1257,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "memoryCoreRuntime": MessageLookupByLibrary.simpleMessage(
       "Surcharge du runtime",
     ),
-    "memoryCoreZapretWorkers": MessageLookupByLibrary.simpleMessage(
-      "Processus workers Zapret2",
-    ),
     "memoryCoreStack": MessageLookupByLibrary.simpleMessage(
       "Piles de goroutines",
+    ),
+    "memoryCoreZapretWorkers": MessageLookupByLibrary.simpleMessage(
+      "Processus workers Zapret2",
     ),
     "memoryEstimateDesc": MessageLookupByLibrary.simpleMessage(
       "Estimation d’après la mémoire résidente du processus ; elle peut différer de ce qu’indique le système.",
@@ -1950,6 +1957,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "show": MessageLookupByLibrary.simpleMessage("Afficher"),
     "showLess": MessageLookupByLibrary.simpleMessage("Réduire"),
     "showMore": MessageLookupByLibrary.simpleMessage("Développer"),
+    "showNotificationStats": MessageLookupByLibrary.simpleMessage(
+      "Vitesse et serveur dans la notification",
+    ),
     "showNotificationStopAction": MessageLookupByLibrary.simpleMessage(
       "Bouton Arrêter dans la notification",
     ),

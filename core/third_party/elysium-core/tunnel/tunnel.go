@@ -219,11 +219,13 @@ func Listeners() map[string]C.InboundListener {
 }
 
 // UpdateRules handle update rules
-func UpdateRules(newRules []C.Rule, newSubRule map[string][]C.Rule, rp map[string]P.RuleProvider) {
+func UpdateRules(newRules []C.Rule, newSubRule map[string][]C.Rule, newRuleProviders map[string]P.RuleProvider) (oldRules []C.Rule, oldSubRule map[string][]C.Rule, oldRuleProviders map[string]P.RuleProvider) {
 	configMux.Lock()
-	setRules(newRules, newSubRule, rp)
+	oldRules, oldSubRule, oldRuleProviders = rules, subRules, ruleProviders
+	setRules(newRules, newSubRule, newRuleProviders)
 	refreshUDPRouting()
 	configMux.Unlock()
+	return
 }
 
 func setRules(newRules []C.Rule, newSubRule map[string][]C.Rule, rp map[string]P.RuleProvider) {
@@ -254,12 +256,15 @@ func RuleProviders() map[string]P.RuleProvider {
 }
 
 // UpdateProxies handle update proxies
-func UpdateProxies(newProxies map[string]C.Proxy, newProviders map[string]P.ProxyProvider) {
+func UpdateProxies(newProxies map[string]C.Proxy, newProviders map[string]P.ProxyProvider) (oldProxies map[string]C.Proxy, oldProviders map[string]P.ProxyProvider) {
 	configMux.Lock()
+	oldProxies = proxies
+	oldProviders = providers
 	proxies = newProxies
 	providers = newProviders
 	refreshUDPRouting()
 	configMux.Unlock()
+	return
 }
 
 // UpdateRouting publishes rule targets and their proxies in one transaction.
@@ -777,9 +782,15 @@ func match(metadata *C.Metadata, helper C.RuleMatchHelper, outbounds map[string]
 				}
 
 				smart := false
+				serviceCheck := false
 
 				// parse multi-layer nesting
 				for adapter := adapter; adapter != nil; adapter = adapter.Unwrap(metadata, false) {
+					if metadata.NetWork == C.UDP && adapter.Type() == C.URLTest {
+						if g, ok := adapter.Adapter().(interface{ HasServiceCheck() bool }); ok && g.HasServiceCheck() {
+							serviceCheck = true
+						}
+					}
 					if adapter.Type() == C.Smart {
 						smart = true
 					}
@@ -802,6 +813,10 @@ func match(metadata *C.Metadata, helper C.RuleMatchHelper, outbounds map[string]
 				}
 
 				if metadata.NetWork == C.UDP && !adapter.SupportUDP() {
+					// Skipping this rule would permit an implicit fallback.
+					if serviceCheck {
+						return nil, rule, fmt.Errorf("%s: %w", adapter.Name(), C.ErrNotSupport)
+					}
 					log.Debugln("%s UDP is not supported", adapter.Name())
 					continue
 				}

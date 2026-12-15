@@ -99,6 +99,7 @@ func ApplyConfig(cfg *config.Config, force bool) {
 	}
 
 	closeSmart()
+	stopServiceChecks(tunnel.Proxies())
 	updateExperimental(cfg.Experimental)
 	updateUsers(cfg.Users)
 	// before the providers start: their checks look the profiles up
@@ -123,6 +124,11 @@ func ApplyConfig(cfg *config.Config, force bool) {
 	loadProvider(cfg.RuleProviders)
 	runtime.GC()
 	tunnel.OnRunning()
+	for _, proxy := range cfg.Proxies {
+		if group, ok := proxy.Adapter().(*outboundgroup.URLTest); ok {
+			group.StartServiceChecks()
+		}
+	}
 	updateUpdater(cfg)
 
 	resolver.ResetConnection()
@@ -274,13 +280,14 @@ func updateDNS(c *config.DNS, generalIPv6 bool) {
 		CacheMaxSize:         c.CacheMaxSize,
 	})
 	m := dns.NewEnhancer(dns.EnhancerConfig{
-		IPv6:          ipv6,
-		EnhancedMode:  c.EnhancedMode,
-		FakeIPPool:    c.FakeIPPool,
-		FakeIPPool6:   c.FakeIPPool6,
-		FakeIPSkipper: c.FakeIPSkipper,
-		FakeIPTTL:     c.FakeIPTTL,
-		UseHosts:      c.UseHosts,
+		IPv6:                 ipv6,
+		EnhancedMode:         c.EnhancedMode,
+		FakeIPPool:           c.FakeIPPool,
+		FakeIPPool6:          c.FakeIPPool6,
+		FakeIPSkipper:        c.FakeIPSkipper,
+		FakeIPTTL:            c.FakeIPTTL,
+		UseHosts:             c.UseHosts,
+		FakeIPDisableMapping: c.FakeIPDisableMapping,
 	})
 
 	// reuse cache of old host mapper
@@ -556,10 +563,19 @@ func retireZapret2(previous, current map[string]C.Proxy) {
 	}
 }
 
+func stopServiceChecks(proxies map[string]C.Proxy) {
+	for _, proxy := range proxies {
+		if group, ok := proxy.Adapter().(*outboundgroup.URLTest); ok {
+			group.StopServiceChecks()
+		}
+	}
+}
+
 func Shutdown() {
 	mux.Lock()
 	defer mux.Unlock()
 	tunnel.OnSuspend()
+	stopServiceChecks(tunnel.Proxies())
 	retireZapret2(tunnel.Proxies(), nil)
 	zapret2.Shutdown()
 	listener.Cleanup()

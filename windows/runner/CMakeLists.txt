@@ -11,10 +11,12 @@ add_executable(${BINARY_NAME} WIN32
   "main.cpp"
   "utils.cpp"
   "win32_window.cpp"
-  "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
+  "${PLUGIN_REGISTRANT}"
   "Runner.rc"
   "runner.exe.manifest"
 )
+
+target_include_directories(${BINARY_NAME} PRIVATE "${FLUTTER_MANAGED_DIR}")
 
 # Apply the standard set of build settings. This can be removed for applications
 # that need different build settings.

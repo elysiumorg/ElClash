@@ -6,6 +6,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/metacubex/mihomo/common/atomic"
 	"github.com/metacubex/mihomo/common/callback"
 	N "github.com/metacubex/mihomo/common/net"
 	"github.com/metacubex/mihomo/common/singledo"
@@ -20,17 +21,30 @@ type URLTestOption struct {
 
 type URLTest struct {
 	*GroupBase
-	selected       string
+	selected       atomic.TypedValue[string]
 	testUrl        string
 	expectedStatus string
 	tolerance      uint16
 	disableUDP     bool
-	fastNode       C.Proxy
+	fastNode       atomic.TypedValue[C.Proxy]
 	fastSingle     *singledo.Single[C.Proxy]
+	service        *serviceChecks
 }
 
 func (u *URLTest) Now() string {
-	return u.fast(false).Name()
+	if u.service != nil {
+		if p, _ := u.selectServiceProxy(u.GetProxies(false), false); p != nil {
+			return p.Name()
+		}
+		if u.service.fallback {
+			return u.EmptyFallback().Name()
+		}
+		return ""
+	}
+	if proxy := u.fast(false); proxy != nil {
+		return proxy.Name()
+	}
+	return ""
 }
 
 func (u *URLTest) Set(name string) error {
@@ -49,13 +63,22 @@ func (u *URLTest) Set(name string) error {
 }
 
 func (u *URLTest) ForceSet(name string) {
-	u.selected = name
+	u.selected.Store(name)
+	if u.service != nil {
+		return
+	}
 	u.fastSingle.Reset()
 }
 
 // DialContext implements C.ProxyAdapter
 func (u *URLTest) DialContext(ctx context.Context, metadata *C.Metadata) (c C.Conn, err error) {
+	if ctx.Value(serviceProbeOwner{}) == u {
+		return nil, errNoServiceCandidate
+	}
 	proxy := u.fast(true)
+	if proxy == nil {
+		return nil, errNoServiceCandidate
+	}
 	c, err = proxy.DialContext(ctx, metadata)
 	if err == nil {
 		c.AppendToChains(u)
@@ -78,7 +101,16 @@ func (u *URLTest) DialContext(ctx context.Context, metadata *C.Metadata) (c C.Co
 
 // ListenPacketContext implements C.ProxyAdapter
 func (u *URLTest) ListenPacketContext(ctx context.Context, metadata *C.Metadata) (C.PacketConn, error) {
+	if ctx.Value(serviceProbeOwner{}) == u {
+		return nil, errNoServiceCandidate
+	}
+	if u.service != nil && u.disableUDP {
+		return nil, C.ErrNotSupport
+	}
 	proxy := u.fast(true)
+	if proxy == nil {
+		return nil, errNoServiceCandidate
+	}
 	pc, err := proxy.ListenPacketContext(ctx, metadata)
 	if err == nil {
 		pc.AppendToChains(u)
@@ -95,21 +127,28 @@ func (u *URLTest) Unwrap(metadata *C.Metadata, touch bool) C.Proxy {
 }
 
 func (u *URLTest) healthCheck() {
+	if u.service != nil {
+		_, _ = u.runServiceChecks(u.service.scheduler.Context(), true)
+		return
+	}
 	u.fastSingle.Reset()
 	u.GroupBase.healthCheck()
 	u.fastSingle.Reset()
 }
 
 func (u *URLTest) fast(touch bool) C.Proxy {
+	if u.service != nil {
+		return u.serviceProxy(touch)
+	}
 	elm, _, shared := u.fastSingle.Do(func() (C.Proxy, error) {
 		proxies := u.GetProxies(touch)
-		if u.selected != "" {
+		if selected := u.selected.Load(); selected != "" {
 			for _, proxy := range proxies {
 				if !proxy.AliveForTestUrl(u.testUrl) {
 					continue
 				}
-				if proxy.Name() == u.selected {
-					u.fastNode = proxy
+				if proxy.Name() == selected {
+					u.fastNode.Store(proxy)
 					return proxy, nil
 				}
 			}
@@ -118,9 +157,10 @@ func (u *URLTest) fast(touch bool) C.Proxy {
 		fast := proxies[0]
 		minDelay := fast.LastDelayForTestUrl(u.testUrl)
 		fastNotExist := true
+		fastNode := u.fastNode.Load()
 
 		for _, proxy := range proxies[1:] {
-			if u.fastNode != nil && proxy.Name() == u.fastNode.Name() {
+			if fastNode != nil && proxy.Name() == fastNode.Name() {
 				fastNotExist = false
 			}
 
@@ -136,10 +176,11 @@ func (u *URLTest) fast(touch bool) C.Proxy {
 
 		}
 		// tolerance
-		if u.fastNode == nil || fastNotExist || !u.fastNode.AliveForTestUrl(u.testUrl) || u.fastNode.LastDelayForTestUrl(u.testUrl) > fast.LastDelayForTestUrl(u.testUrl)+u.tolerance {
-			u.fastNode = fast
+		if fastNode == nil || fastNotExist || !fastNode.AliveForTestUrl(u.testUrl) || fastNode.LastDelayForTestUrl(u.testUrl) > fast.LastDelayForTestUrl(u.testUrl)+u.tolerance {
+			fastNode = fast
+			u.fastNode.Store(fast)
 		}
-		return u.fastNode, nil
+		return fastNode, nil
 	})
 	if shared && touch { // a shared fastSingle.Do() may cause providers untouched, so we touch them again
 		u.Touch()
@@ -153,16 +194,21 @@ func (u *URLTest) SupportUDP() bool {
 	if u.disableUDP {
 		return false
 	}
-	return u.fast(false).SupportUDP()
+	proxy := u.fast(false)
+	return proxy != nil && proxy.SupportUDP()
 }
 
 // IsL3Protocol implements C.ProxyAdapter
 func (u *URLTest) IsL3Protocol(metadata *C.Metadata) bool {
-	return u.fast(false).IsL3Protocol(metadata)
+	proxy := u.fast(false)
+	return proxy != nil && proxy.IsL3Protocol(metadata)
 }
 
 // MarshalJSON implements C.ProxyAdapter
 func (u *URLTest) MarshalJSON() ([]byte, error) {
+	if u.service != nil {
+		return u.marshalServiceChecks()
+	}
 	all := []string{}
 	for _, proxy := range u.GetProxies(false) {
 		all = append(all, proxy.Name())
@@ -173,11 +219,18 @@ func (u *URLTest) MarshalJSON() ([]byte, error) {
 		"all":            all,
 		"testUrl":        u.testUrl,
 		"expectedStatus": u.expectedStatus,
-		"fixed":          u.selected,
+		"fixed":          u.selected.Load(),
 		"hidden":         u.Hidden(),
 		"icon":           u.Icon(),
 		"emptyFallback":  u.EmptyFallback().Name(),
 	}, u.testUrl))
+}
+
+func (u *URLTest) Touch() {
+	if u.service != nil {
+		u.service.scheduler.Touch()
+	}
+	u.GroupBase.Touch()
 }
 
 func (u *URLTest) Providers() []P.ProxyProvider {
@@ -189,6 +242,9 @@ func (u *URLTest) Proxies() []C.Proxy {
 }
 
 func (u *URLTest) URLTest(ctx context.Context, url string, expectedStatus utils.IntRanges[uint16]) (map[string]uint16, error) {
+	if u.service != nil {
+		return u.runServiceChecks(ctx, false)
+	}
 	return u.GroupBase.URLTest(ctx, u.testUrl, expectedStatus)
 }
 

@@ -1,8 +1,11 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/desktop/kill_switch.dart';
+import 'package:fl_clash/models/provider_headers.dart';
+import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class KillSwitchItem extends StatelessWidget {
   const KillSwitchItem({super.key});
@@ -19,14 +22,14 @@ class KillSwitchItem extends StatelessWidget {
   );
 }
 
-class _KillSwitchDialog extends StatefulWidget {
+class _KillSwitchDialog extends ConsumerStatefulWidget {
   const _KillSwitchDialog();
 
   @override
-  State<_KillSwitchDialog> createState() => _KillSwitchDialogState();
+  ConsumerState<_KillSwitchDialog> createState() => _KillSwitchDialogState();
 }
 
-class _KillSwitchDialogState extends State<_KillSwitchDialog> {
+class _KillSwitchDialogState extends ConsumerState<_KillSwitchDialog> {
   final _domains = TextEditingController();
   final _presets = <String>{};
   bool _enabled = false;
@@ -71,6 +74,7 @@ class _KillSwitchDialogState extends State<_KillSwitchDialog> {
               .where((item) => item.isNotEmpty)
               .toList(),
         ),
+        listsUrl: ref.read(currentProfileProvider)?.headers.killSwitchListsUrl,
       );
       if (mounted) Navigator.of(context).pop();
     } catch (error) {

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/crash_reporting.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -94,7 +95,7 @@ class _CoreContainerState extends ConsumerState<CoreManager>
     if (ref.read(coreStatusProvider) != CoreStatus.connected) {
       return;
     }
-    if (ref.read(appSettingProvider).openLogs) {
+    if (ref.read(appSettingProvider).openLogs || crashReporting.enabled) {
       _core.startLog();
     } else {
       _core.stopLog();
@@ -129,6 +130,12 @@ class _CoreContainerState extends ConsumerState<CoreManager>
 
   @override
   void onLog(Log log) {
+    if (log.logLevel == LogLevel.error) {
+      crashReporting.recordCoreError(log.payload);
+    }
+    if (crashReporting.enabled && !ref.read(appSettingProvider).openLogs) {
+      return;
+    }
     ref.read(logsProvider.notifier).add(log);
     if (log.logLevel == LogLevel.error) {
       throttler.call(

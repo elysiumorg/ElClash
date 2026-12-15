@@ -44,6 +44,7 @@ type HealthCheck struct {
 	singleDo       *singledo.Single[struct{}]
 	scheduledDo    *singledo.Single[struct{}]
 	timeout        time.Duration
+	groupTask      func(context.Context)
 }
 
 // backgroundInterval is how often, at most, the scheduled checks run while the
@@ -178,6 +179,11 @@ func (hc *HealthCheck) touch() {
 // check checks every url now: at start, after a provider update, on
 // demand. A url with a ping-config profile is checked by it.
 func (hc *HealthCheck) check() {
+	if hc.groupTask != nil {
+		hc.groupTask(hc.ctx)
+		hc.lastCheck.Store(time.Now())
+		return
+	}
 	hc.run(hc.singleDo, true)
 }
 
@@ -241,7 +247,7 @@ func (hc *HealthCheck) execute(b *errgroup.Group, url, uid string, option *extra
 			ctx, cancel := context.WithTimeout(hc.ctx, timeout)
 			defer cancel()
 			log.Debugln("Health Checking, proxy: %s, url: %s, id: {%s}", p.Name(), url, uid)
-			_, _ = p.URLTest(ctx, url, expectedStatus)
+			_, _ = p.URLTest(C.WithHealthCheck(ctx), url, expectedStatus)
 			log.Debugln("Health Checked, proxy: %s, url: %s, alive: %t, delay: %d ms uid: {%s}", p.Name(), url, p.AliveForTestUrl(url), p.LastDelayForTestUrl(url), uid)
 			return nil
 		})
@@ -405,7 +411,7 @@ func (hc *HealthCheck) pingCycle(url string, profile *pingconfig.Profile, rnd *r
 			ctx, cancel := context.WithTimeout(hc.ctx, timeout)
 			defer cancel()
 			// URLTest logs the check, the destination's answer included
-			_, _ = proxy.URLTest(ctx, url, expectedStatus)
+			_, _ = proxy.URLTest(C.WithHealthCheck(ctx), url, expectedStatus)
 		}()
 	}
 
@@ -438,3 +444,19 @@ func NewHealthCheck(proxies []C.Proxy, url string, timeout uint, interval uint, 
 		scheduledDo:    singledo.NewSingle[struct{}](time.Second),
 	}
 }
+
+// NewGroupHealthCheck uses the provider scheduler for a group-owned probe.
+func NewGroupHealthCheck(interval time.Duration, lazy bool, task func(context.Context)) *HealthCheck {
+	hc := NewHealthCheck(nil, "", 0, 0, lazy, nil)
+	hc.interval = interval
+	hc.groupTask = task
+	return hc
+}
+
+func (hc *HealthCheck) Start() { go hc.process() }
+
+func (hc *HealthCheck) Stop() { hc.close() }
+
+func (hc *HealthCheck) Touch() { hc.touch() }
+
+func (hc *HealthCheck) Context() context.Context { return hc.ctx }

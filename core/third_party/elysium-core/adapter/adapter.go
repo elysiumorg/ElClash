@@ -167,9 +167,13 @@ func (p *Proxy) MarshalJSON() ([]byte, error) {
 
 	mapping := map[string]any{}
 	_ = json.Unmarshal(inner, &mapping)
-	mapping["history"] = p.DelayHistory()
+	if _, ok := mapping["history"]; !ok {
+		mapping["history"] = p.DelayHistory()
+	}
 	mapping["extra"] = p.ExtraDelayHistories()
-	mapping["alive"] = p.alive.Load()
+	if _, ok := mapping["alive"]; !ok {
+		mapping["alive"] = p.alive.Load()
+	}
 	mapping["name"] = p.Name()
 	mapping["udp"] = p.SupportUDP()
 	mapping["uot"] = p.SupportUOT()
@@ -195,6 +199,12 @@ func (p *Proxy) MarshalJSON() ([]byte, error) {
 // there in time fails the test. With the profile's connectivity set, a
 // failure while the device itself is offline is not recorded.
 func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.IntRanges[uint16]) (t uint16, err error) {
+	if group, ok := p.ProxyAdapter.(interface {
+		HasServiceCheck() bool
+		ServiceDelay(context.Context) (uint16, error)
+	}); ok && group.HasServiceCheck() && !C.IsHealthCheck(ctx) {
+		return group.ServiceDelay(ctx)
+	}
 	// marked, so that a proxy can tell the test from traffic: xdrive keeps
 	// its spare sessions warm for traffic only
 	ctx = C.WithHealthCheck(ctx)
@@ -292,6 +302,9 @@ func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.In
 
 	_ = resp.Body.Close()
 
+	// the first answer's delay, which a second that does not come leaves
+	// (mihomo-proxy-ros core_patches/url_test)
+	elapsed := time.Since(start)
 	if unifiedDelay {
 		second := time.Now()
 		var ignoredErr error
@@ -300,7 +313,7 @@ func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.In
 		if ignoredErr == nil {
 			resp = secondResp
 			_ = resp.Body.Close()
-			start = second
+			elapsed = time.Since(second)
 		} else {
 			if strings.HasPrefix(url, "http://") {
 				log.Errorln("%s failed to get the second response from %s: %v", p.Name(), url, ignoredErr)
@@ -313,7 +326,7 @@ func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.In
 		check.status = resp.StatusCode
 	}
 	satisfied = resp != nil && (expectedStatus == nil || expectedStatus.Check(uint16(resp.StatusCode)))
-	t = uint16(time.Since(start) / time.Millisecond)
+	t = uint16(elapsed / time.Millisecond)
 	if t == 0 {
 		// a zero delay means a failed test to callers, so report a test
 		// that completed in under a millisecond as 1 ms
@@ -799,7 +812,7 @@ func (p *Proxy) statusRequest(ctx context.Context, rawURL string, extraHeader ht
 			uCfg := tls.UConfig(tlsConfig)
 			uCfg.ServerName = serverName
 			uConn := tls.UClient(rawConn, uCfg, fingerprint)
-			if err := tls.BuildWebsocketHandshakeState(uConn); err != nil {
+			if err := tls.BuildWebsocketHandshakeState(uConn, uCfg); err != nil {
 				_ = rawConn.Close()
 				return nil, err
 			}

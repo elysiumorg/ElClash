@@ -49,13 +49,24 @@ endfunction()
 set(FLUTTER_MANAGED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/flutter")
 add_subdirectory(${FLUTTER_MANAGED_DIR})
 
+# Crashlytics supports Android and macOS. Exclude its Firebase Core
+# dependency from Windows bundles, including ARM64 where its SDK cannot link.
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
+  "${FLUTTER_MANAGED_DIR}/generated_plugins.cmake")
+file(READ "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc" plugin_registrant)
+string(REGEX REPLACE "[^\n]*[Ff]irebase[Cc]ore[^\n]*\n|[^\n]*firebase_core[^\n]*\n"
+  "" plugin_registrant "${plugin_registrant}")
+set(PLUGIN_REGISTRANT "${CMAKE_CURRENT_BINARY_DIR}/generated_plugin_registrant.cc")
+file(WRITE "${PLUGIN_REGISTRANT}" "${plugin_registrant}")
+
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
 
-
-# Generated plugin build rules, which manage building the plugins and adding
-# them to the application.
-include(flutter/generated_plugins.cmake)
+file(READ "${FLUTTER_MANAGED_DIR}/generated_plugins.cmake" plugin_rules)
+string(REPLACE "  firebase_core\n" "" plugin_rules "${plugin_rules}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/generated_plugins.cmake" "${plugin_rules}")
+include("${CMAKE_CURRENT_BINARY_DIR}/generated_plugins.cmake")
 
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can

@@ -583,7 +583,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage("ライセンス"),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "不具合の調査のため、本アプリは Google Firebase を通じて技術データを収集します。クラッシュレポート、アプリとシステムのバージョン、端末のモデル、匿名化した機能の利用統計です。\n\nサブスクリプションのリンク、設定の内容、サーバー、閲覧したサイト、接続、トラフィック、ログは収集も送信もしません。端末の中にのみ残ります。",
+      "診断が設定されたビルドでは、クラッシュレポート、端末とアプリのバージョン情報、コアエラーの分類を Google Firebase Crashlytics に送信します。コアのメッセージ全文、購読リンク、設定内容は端末内に残ります。",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("データ"),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
@@ -679,6 +679,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "fade": MessageLookupByLibrary.simpleMessage("フェード"),
     "failedCount": m28,
     "failedItem": m29,
+    "fakeipDisableMapping": MessageLookupByLibrary.simpleMessage(
+      "Fake-IPマッピングを無効化",
+    ),
+    "fakeipDisableMappingDesc": MessageLookupByLibrary.simpleMessage(
+      "Fake-IP マッピングを無効にすると、フィルター対象ドメインの実 IP への接続でドメインを復元しなくなります。",
+    ),
     "fakeipFilter": MessageLookupByLibrary.simpleMessage("Fake-IPフィルター"),
     "fakeipFilterMode": MessageLookupByLibrary.simpleMessage("Fake-IPフィルターモード"),
     "fakeipFilterModeDesc": MessageLookupByLibrary.simpleMessage(
@@ -998,10 +1004,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "コアは実行されていません",
     ),
     "memoryCoreRuntime": MessageLookupByLibrary.simpleMessage("ランタイムのオーバーヘッド"),
+    "memoryCoreStack": MessageLookupByLibrary.simpleMessage("ゴルーチンスタック"),
     "memoryCoreZapretWorkers": MessageLookupByLibrary.simpleMessage(
       "Zapret2ワーカープロセス",
     ),
-    "memoryCoreStack": MessageLookupByLibrary.simpleMessage("ゴルーチンスタック"),
     "memoryEstimateDesc": MessageLookupByLibrary.simpleMessage(
       "プロセスの常駐メモリからの推定値で、システムの表示とは異なる場合があります。",
     ),
@@ -1550,6 +1556,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "show": MessageLookupByLibrary.simpleMessage("表示"),
     "showLess": MessageLookupByLibrary.simpleMessage("折りたたむ"),
     "showMore": MessageLookupByLibrary.simpleMessage("展開"),
+    "showNotificationStats": MessageLookupByLibrary.simpleMessage(
+      "通知に速度とサーバーを表示",
+    ),
     "showNotificationStopAction": MessageLookupByLibrary.simpleMessage(
       "通知に停止ボタンを表示",
     ),

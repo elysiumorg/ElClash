@@ -574,7 +574,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage("라이선스"),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "오류를 찾기 위해 이 앱은 Google Firebase를 통해 기술 데이터를 수집합니다. 충돌 보고서, 앱과 시스템 버전, 기기 모델, 익명화된 기능 사용 통계입니다.\n\n구독 링크, 설정 내용, 서버, 방문한 사이트, 연결, 트래픽, 로그는 수집하거나 어디로도 전송하지 않습니다. 기기에만 남습니다.",
+      "진단이 구성된 빌드는 충돌 보고서, 기기 및 앱 버전 정보, 코어 오류 분류를 Google Firebase Crashlytics로 전송합니다. 코어 메시지 원문, 구독 링크 및 설정 내용은 기기에 남습니다.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("데이터"),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
@@ -668,6 +668,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "fade": MessageLookupByLibrary.simpleMessage("페이드"),
     "failedCount": m28,
     "failedItem": m29,
+    "fakeipDisableMapping": MessageLookupByLibrary.simpleMessage(
+      "Fake-IP 매핑 비활성화",
+    ),
+    "fakeipDisableMappingDesc": MessageLookupByLibrary.simpleMessage(
+      "Fake-IP 매핑 비활성화는 필터된 도메인의 실제 IP로 가는 연결에서 도메인을 복원하지 않습니다.",
+    ),
     "fakeipFilter": MessageLookupByLibrary.simpleMessage("Fake-IP 필터"),
     "fakeipFilterMode": MessageLookupByLibrary.simpleMessage("Fake-IP 필터 모드"),
     "fakeipFilterModeDesc": MessageLookupByLibrary.simpleMessage(
@@ -983,10 +989,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "코어가 실행 중이 아닙니다",
     ),
     "memoryCoreRuntime": MessageLookupByLibrary.simpleMessage("런타임 오버헤드"),
+    "memoryCoreStack": MessageLookupByLibrary.simpleMessage("고루틴 스택"),
     "memoryCoreZapretWorkers": MessageLookupByLibrary.simpleMessage(
       "Zapret2 워커 프로세스",
     ),
-    "memoryCoreStack": MessageLookupByLibrary.simpleMessage("고루틴 스택"),
     "memoryEstimateDesc": MessageLookupByLibrary.simpleMessage(
       "프로세스 상주 메모리로 추정한 값이며 시스템에 표시되는 값과 다를 수 있습니다.",
     ),
@@ -1523,6 +1529,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "show": MessageLookupByLibrary.simpleMessage("표시"),
     "showLess": MessageLookupByLibrary.simpleMessage("접기"),
     "showMore": MessageLookupByLibrary.simpleMessage("펼치기"),
+    "showNotificationStats": MessageLookupByLibrary.simpleMessage(
+      "알림에 속도와 서버 표시",
+    ),
     "showNotificationStopAction": MessageLookupByLibrary.simpleMessage(
       "알림에 중지 버튼 표시",
     ),

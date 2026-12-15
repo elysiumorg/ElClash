@@ -564,6 +564,21 @@ jobs:
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
           security find-identity -v -p codesigning "$keychain"
 
+      - name: Configure Firebase Crashlytics
+        if: matrix.platform == 'android' || startsWith(matrix.platform, 'macos')
+        shell: bash
+        env:
+          FIREBASE_ANDROID_CONFIG: ${{ secrets.FIREBASE_ANDROID_CONFIG }}
+          FIREBASE_MACOS_CONFIG: ${{ secrets.FIREBASE_MACOS_CONFIG }}
+        run: |
+          if [[ '${{ matrix.platform }}' == 'android' ]]; then
+            if [[ -n "$FIREBASE_ANDROID_CONFIG" ]]; then
+              printf '%s' "$FIREBASE_ANDROID_CONFIG" > android/app/google-services.json
+            fi
+          elif [[ -n "$FIREBASE_MACOS_CONFIG" ]]; then
+            printf '%s' "$FIREBASE_MACOS_CONFIG" > macos/Runner/GoogleService-Info.plist
+          fi
+
       - name: Setup
         # A dispatch may name the targets it needs, so one stale artifact can
         # be rebuilt without repeating the whole matrix. `matrix` is not a

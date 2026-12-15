@@ -2,8 +2,8 @@
 
 package core
 
-import "github.com/metacubex/mihomo/adapter/outbound"
+import "github.com/metacubex/mihomo/transport/zapret2"
 
 func zapret2WorkerRSS() uint64 {
-	return outbound.Zapret2WorkerRSS()
+	return zapret2.WorkerRSS()
 }

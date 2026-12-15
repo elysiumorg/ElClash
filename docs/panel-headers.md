@@ -10,8 +10,8 @@ ElClash читает HTTP-заголовки ответа, которым пан
 
 Каждая загрузка подписки идёт с `User-Agent: ElClash/v<версия> core/<ядро>/v<версия ядра> Platform/<ос>`,
 где `<ядро>` — `Elysium-Core` на Windows и `Prizrak-Core` на остальных платформах,
-например `ElClash/v0.6.11 core/Elysium-Core/v1.19.34-r7 Platform/windows` на Windows x64
-или `ElClash/v0.6.11 core/Prizrak-Core/v1.19.34-r4 Platform/android` на Android.
+например `ElClash/v0.6.11 core/Elysium-Core/v1.19.35-r2 Platform/windows` на Windows x64
+или `ElClash/v0.6.11 core/Prizrak-Core/v1.19.35-r1 Platform/android` на Android.
 
 Если у профиля включено «Отправлять HWID» (по умолчанию включено, переключатель
 есть при добавлении по ссылке и в редактировании подписки), добавляются:
@@ -288,3 +288,22 @@ support-url: https://t.me/myvpn_support
 Каждый порог показывается один раз для данной даты окончания. Если система
 уведомления не даёт, например пользователь запретил их на Android, то же
 самое показывается диалогом внутри приложения.
+
+### Списки доменов Kill Switch
+
+Добавьте к ответу подписки заголовок
+`flclashx-kill-switch-lists: https://example.com/kill-switch.json`.
+
+```json
+[
+  {"name": "gemini", "domains": ["gemini.google.com"]},
+  {"name": "codex", "domains": ["api.openai.com"]},
+  {"name": "claude", "domains": ["api.anthropic.com"]}
+]
+```
+
+При сохранении настроек Kill Switch приложение загружает JSON по ссылке из
+выбранного профиля и передаёт списки включённых пресетов в Helper. При ошибке
+загрузки Helper использует встроенные списки. Пустой, отсутствующий или
+некорректный список заменяется встроенным для этого пресета. Пользовательский
+список редактируется в приложении.

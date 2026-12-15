@@ -42,6 +42,7 @@ type GroupBase struct {
 	providerProxies  []C.Proxy
 
 	pingProfile *pingconfig.Profile
+	allowEmpty  bool
 }
 
 type GroupBaseOption struct {
@@ -244,7 +245,7 @@ func (gb *GroupBase) GetProxies(touch bool) []C.Proxy {
 		proxies = newProxies
 	}
 
-	if len(proxies) == 0 {
+	if len(proxies) == 0 && !gb.allowEmpty {
 		return []C.Proxy{gb.EmptyFallback()}
 	}
 
@@ -264,7 +265,7 @@ func (gb *GroupBase) URLTest(ctx context.Context, url string, expectedStatus uti
 		proxy := proxy
 		wg.Add(1)
 		go func() {
-			delay, err := proxy.URLTest(ctx, url, expectedStatus)
+			delay, err := proxy.URLTest(C.WithHealthCheck(ctx), url, expectedStatus)
 			if err == nil {
 				lock.Lock()
 				mp[proxy.Name()] = delay

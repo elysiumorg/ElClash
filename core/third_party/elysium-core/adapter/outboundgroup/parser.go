@@ -73,6 +73,11 @@ func ParseProxyGroup(config map[string]any, proxyMap map[string]C.Proxy, provide
 	}
 
 	groupName := groupOption.Name
+	service := pingconfig.IsSpecialized(groupOption.PingConfig)
+	if service && groupOption.Type != "url-test" {
+		return nil, fmt.Errorf("%s: specialized ping-config requires url-test", groupName)
+	}
+	explicitFallback := groupOption.EmptyFallback != ""
 
 	if groupOption.EmptyFallback == "" {
 		groupOption.EmptyFallback = "COMPATIBLE"
@@ -112,7 +117,7 @@ func ParseProxyGroup(config map[string]any, proxyMap map[string]C.Proxy, provide
 		} else {
 			groupOption.Proxies = append(groupOption.Proxies, AllProxies...)
 		}
-		if len(groupOption.Proxies) == 0 && len(groupOption.Use) == 0 {
+		if !service && len(groupOption.Proxies) == 0 && len(groupOption.Use) == 0 {
 			groupOption.Proxies = []string{groupOption.EmptyFallback}
 		}
 	}
@@ -136,13 +141,13 @@ func ParseProxyGroup(config map[string]any, proxyMap map[string]C.Proxy, provide
 	scheduled := groupOption.Type != "select" && groupOption.Type != "relay"
 
 	if len(groupOption.Use) != 0 {
-		PDs, err := getProviders(providersMap, groupOption.Use)
+		PDs, err := getProviders(providersMap, groupOption.Use, service)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", groupName, err)
 		}
 
 		// if test URL is empty, use the first health check URL of providers
-		if groupOption.URL == "" {
+		if !service && groupOption.URL == "" {
 			for _, pd := range PDs {
 				if pd.HealthCheckURL() != "" {
 					groupOption.URL = pd.HealthCheckURL()
@@ -156,7 +161,7 @@ func ParseProxyGroup(config map[string]any, proxyMap map[string]C.Proxy, provide
 				// no provider checks this url: the profile's loop needs a task
 				addTestUrlToProviders(PDs, groupOption.URL, expectedStatus, groupOption.Filter, pingInterval(groupOption))
 			}
-		} else {
+		} else if !service {
 			interval := uint(groupOption.Interval)
 			if groupOption.PingConfig != nil && scheduled && interval == 0 {
 				interval = pingInterval(groupOption)
@@ -176,7 +181,7 @@ func ParseProxyGroup(config map[string]any, proxyMap map[string]C.Proxy, provide
 			return nil, fmt.Errorf("%s: %w", groupName, errDuplicateProvider)
 		}
 
-		if groupOption.URL == "" {
+		if !service && groupOption.URL == "" {
 			groupOption.URL = C.DefaultTestURL
 		}
 
@@ -187,7 +192,11 @@ func ParseProxyGroup(config map[string]any, proxyMap map[string]C.Proxy, provide
 			}
 		}
 
-		hc := provider.NewHealthCheck(ps, groupOption.URL, uint(groupOption.TestTimeout), uint(groupOption.Interval), groupOption.Lazy, expectedStatus)
+		providerURL := groupOption.URL
+		if service {
+			providerURL = ""
+		}
+		hc := provider.NewHealthCheck(ps, providerURL, uint(groupOption.TestTimeout), uint(groupOption.Interval), groupOption.Lazy, expectedStatus)
 
 		pd, err := provider.NewCompatibleProvider(groupName, ps, hc)
 		if err != nil {
@@ -208,6 +217,13 @@ func ParseProxyGroup(config map[string]any, proxyMap map[string]C.Proxy, provide
 		}, log.Warnln)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", groupName, err)
+		}
+	}
+
+	if profile != nil && profile.Service != nil && groupOption.DisableUDP {
+		transport := profile.Service.YouTube.Transport
+		if transport == "h3" || transport == "both" {
+			return nil, fmt.Errorf("%s: service health check requires UDP", groupName)
 		}
 	}
 
@@ -258,6 +274,9 @@ func ParseProxyGroup(config map[string]any, proxyMap map[string]C.Proxy, provide
 	}
 	if profile != nil {
 		group.(pingProfiled).setPingProfile(profile)
+		if profile.Service != nil {
+			group.(*URLTest).setService(profile, groupOption.Lazy, explicitFallback)
+		}
 	}
 	return group, nil
 }
@@ -288,7 +307,7 @@ func getProxies(mapping map[string]C.Proxy, list []string) ([]C.Proxy, error) {
 	return ps, nil
 }
 
-func getProviders(mapping map[string]P.ProxyProvider, list []string) ([]P.ProxyProvider, error) {
+func getProviders(mapping map[string]P.ProxyProvider, list []string, allowCompatible bool) ([]P.ProxyProvider, error) {
 	var ps []P.ProxyProvider
 	for _, name := range list {
 		p, ok := mapping[name]
@@ -296,7 +315,7 @@ func getProviders(mapping map[string]P.ProxyProvider, list []string) ([]P.ProxyP
 			return nil, fmt.Errorf("'%s' not found", name)
 		}
 
-		if p.VehicleType() == P.Compatible {
+		if !allowCompatible && p.VehicleType() == P.Compatible {
 			return nil, fmt.Errorf("proxy group %s can't contains in `use`", name)
 		}
 		ps = append(ps, p)

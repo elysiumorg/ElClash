@@ -26,6 +26,8 @@ class ProviderHeaders {
 
   String? get supportUrl => text('support-url');
 
+  String? get killSwitchListsUrl => text('flclashx-kill-switch-lists');
+
   String? get title => _plainOrBase64(text('profile-title'));
 
   String? get webPageUrl {

@@ -688,7 +688,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage("License"),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "To find bugs the app collects technical data through Google Firebase: crash reports, the app and system versions, the device model and anonymised statistics on feature use.\n\nSubscription links, configuration contents, servers, visited sites, connections, traffic and logs are never collected or sent anywhere. They stay on your device only.",
+      "Configured builds send crash reports, device and app version information, and categories of core errors to Google Firebase Crashlytics. Raw core messages, subscription URLs and configuration contents stay on your device.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("Your data"),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
@@ -802,6 +802,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "fade": MessageLookupByLibrary.simpleMessage("Fade"),
     "failedCount": m28,
     "failedItem": m29,
+    "fakeipDisableMapping": MessageLookupByLibrary.simpleMessage(
+      "Disable Fake-IP mapping",
+    ),
+    "fakeipDisableMappingDesc": MessageLookupByLibrary.simpleMessage(
+      "Disable Fake-IP mapping stops restoring the domain of connections to the real IPs that filtered domains resolve to.",
+    ),
     "fakeipFilter": MessageLookupByLibrary.simpleMessage("Fake-IP filter"),
     "fakeipFilterMode": MessageLookupByLibrary.simpleMessage(
       "Fake-IP filter mode",
@@ -961,9 +967,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "inputRuleContent": MessageLookupByLibrary.simpleMessage(
       "Enter the rule content",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "This system hides the installed app list until the permission is granted. Authorize it to configure the per-app proxy.",
     ),
@@ -1168,10 +1175,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "memoryCoreRuntime": MessageLookupByLibrary.simpleMessage(
       "Runtime overhead",
     ),
+    "memoryCoreStack": MessageLookupByLibrary.simpleMessage("Goroutine stacks"),
     "memoryCoreZapretWorkers": MessageLookupByLibrary.simpleMessage(
       "Zapret2 worker processes",
     ),
-    "memoryCoreStack": MessageLookupByLibrary.simpleMessage("Goroutine stacks"),
     "memoryEstimateDesc": MessageLookupByLibrary.simpleMessage(
       "Estimated from process resident memory; it may differ from what the system reports.",
     ),
@@ -1810,6 +1817,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "show": MessageLookupByLibrary.simpleMessage("Show"),
     "showLess": MessageLookupByLibrary.simpleMessage("Collapse"),
     "showMore": MessageLookupByLibrary.simpleMessage("Expand"),
+    "showNotificationStats": MessageLookupByLibrary.simpleMessage(
+      "Speed and server in notification",
+    ),
     "showNotificationStopAction": MessageLookupByLibrary.simpleMessage(
       "Stop button in notification",
     ),

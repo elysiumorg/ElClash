@@ -536,7 +536,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage("许可证"),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "为排查问题，本程序通过 Google Firebase 收集技术数据：崩溃报告、程序和系统版本、设备型号以及匿名的功能使用统计。\n\n订阅链接、配置内容、服务器、访问过的网站、连接、流量和日志不会被收集，也不会发送到任何地方，它们只保存在您的设备上。",
+      "配置了诊断的版本会向 Google Firebase Crashlytics 发送崩溃报告、设备和应用版本信息以及核心错误类别。完整核心日志、订阅链接和配置内容保留在设备上。",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("数据"),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
@@ -626,6 +626,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "fade": MessageLookupByLibrary.simpleMessage("淡入"),
     "failedCount": m28,
     "failedItem": m29,
+    "fakeipDisableMapping": MessageLookupByLibrary.simpleMessage(
+      "禁用 Fake-IP 映射",
+    ),
+    "fakeipDisableMappingDesc": MessageLookupByLibrary.simpleMessage(
+      "禁用 Fake-IP 映射后，连接到被过滤域名的真实 IP 时不再还原域名。",
+    ),
     "fakeipFilter": MessageLookupByLibrary.simpleMessage("Fake-IP过滤"),
     "fakeipFilterMode": MessageLookupByLibrary.simpleMessage("Fake-IP过滤模式"),
     "fakeipFilterModeDesc": MessageLookupByLibrary.simpleMessage(
@@ -911,10 +917,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "memoryCoreHeapInuse": MessageLookupByLibrary.simpleMessage("堆内存使用中"),
     "memoryCoreNotRunning": MessageLookupByLibrary.simpleMessage("内核未运行"),
     "memoryCoreRuntime": MessageLookupByLibrary.simpleMessage("运行时开销"),
+    "memoryCoreStack": MessageLookupByLibrary.simpleMessage("协程栈"),
     "memoryCoreZapretWorkers": MessageLookupByLibrary.simpleMessage(
       "Zapret2 工作进程",
     ),
-    "memoryCoreStack": MessageLookupByLibrary.simpleMessage("协程栈"),
     "memoryEstimateDesc": MessageLookupByLibrary.simpleMessage(
       "基于进程常驻内存估算，可能与系统显示的数值不同。",
     ),
@@ -1409,6 +1415,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "show": MessageLookupByLibrary.simpleMessage("显示"),
     "showLess": MessageLookupByLibrary.simpleMessage("收起"),
     "showMore": MessageLookupByLibrary.simpleMessage("展开"),
+    "showNotificationStats": MessageLookupByLibrary.simpleMessage(
+      "在通知中显示速度和节点",
+    ),
     "showNotificationStopAction": MessageLookupByLibrary.simpleMessage(
       "通知栏显示停止按钮",
     ),

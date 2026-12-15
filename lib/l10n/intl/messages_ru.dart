@@ -715,7 +715,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage("Лицензия"),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "Для поиска ошибок программа собирает технические данные через Google Firebase: отчёты о сбоях, версию программы и системы, модель устройства и обезличенную статистику использования функций.\n\nАдреса подписок, содержимое конфигураций, серверы, посещённые сайты, подключения, трафик и журналы не собираются и никуда не отправляются. Они остаются только на вашем устройстве.",
+      "Сборки с настроенной диагностикой отправляют в Google Firebase Crashlytics отчёты о сбоях, сведения об устройстве и версии приложения, а также категории ошибок ядра. Полные сообщения ядра, ссылки подписок и содержимое конфигураций остаются на устройстве.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("Данные"),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
@@ -835,6 +835,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "fade": MessageLookupByLibrary.simpleMessage("Растворение"),
     "failedCount": m28,
     "failedItem": m29,
+    "fakeipDisableMapping": MessageLookupByLibrary.simpleMessage(
+      "Отключить сопоставление Fake-IP",
+    ),
+    "fakeipDisableMappingDesc": MessageLookupByLibrary.simpleMessage(
+      "«Отключить сопоставление Fake-IP» перестаёт восстанавливать домен у соединений с реальными IP доменов из фильтра.",
+    ),
     "fakeipFilter": MessageLookupByLibrary.simpleMessage("Фильтр Fake-IP"),
     "fakeipFilterMode": MessageLookupByLibrary.simpleMessage(
       "Режим фильтра Fake-IP",
@@ -996,9 +1002,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "inputRuleContent": MessageLookupByLibrary.simpleMessage(
       "Введите содержимое правила",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Эта система не выдаёт список установленных приложений без разрешения. Предоставьте его, чтобы настроить прокси для отдельных приложений.",
     ),
@@ -1225,10 +1232,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "memoryCoreRuntime": MessageLookupByLibrary.simpleMessage(
       "Накладные расходы среды",
     ),
+    "memoryCoreStack": MessageLookupByLibrary.simpleMessage("Стеки горутин"),
     "memoryCoreZapretWorkers": MessageLookupByLibrary.simpleMessage(
       "Процессы Zapret2",
     ),
-    "memoryCoreStack": MessageLookupByLibrary.simpleMessage("Стеки горутин"),
     "memoryEstimateDesc": MessageLookupByLibrary.simpleMessage(
       "Оценка по резидентной памяти процессов; может отличаться от данных системы.",
     ),
@@ -1895,6 +1902,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "show": MessageLookupByLibrary.simpleMessage("Показать"),
     "showLess": MessageLookupByLibrary.simpleMessage("Свернуть"),
     "showMore": MessageLookupByLibrary.simpleMessage("Развернуть"),
+    "showNotificationStats": MessageLookupByLibrary.simpleMessage(
+      "Скорость и сервер в уведомлении",
+    ),
     "showNotificationStopAction": MessageLookupByLibrary.simpleMessage(
       "Кнопка остановки в уведомлении",
     ),

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/pages/error.dart';
@@ -12,6 +13,7 @@ import 'application.dart';
 import 'bootstrap.dart';
 import 'common/app_data.dart';
 import 'common/common.dart';
+import 'common/crash_reporting.dart';
 import 'common/data_migration.dart';
 import 'common/preferences_store.dart';
 import 'common/window.dart';
@@ -25,6 +27,26 @@ void main(List<String> args) {
         exit((await runRestartCoreCli()).code);
       }
       fileLogger.enable();
+      FlutterError.onError = (details) {
+        crashReporting.recordAppError(
+          details.exception,
+          details.stack,
+          fatal: true,
+        );
+        Future.microtask(() {
+          commonPrint.log(
+            'exception: ${details.exception} stack: ${details.stack}',
+            logLevel: LogLevel.warning,
+          );
+        });
+      };
+      PlatformDispatcher.instance.onError = (error, stack) {
+        FlutterError.reportError(
+          FlutterErrorDetails(exception: error, stack: stack),
+        );
+        return true;
+      };
+      await crashReporting.initialize();
       // Before the store is built: it resolves its path once, and the copy
       // must land where that path points.
       await migrateWindowsLegacyData();
@@ -36,14 +58,6 @@ void main(List<String> args) {
       if (Platform.isLinux) {
         linkManager.seedInitialLink(args);
       }
-      FlutterError.onError = (details) {
-        Future.microtask(() {
-          commonPrint.log(
-            'exception: ${details.exception} stack: ${details.stack}',
-            logLevel: LogLevel.warning,
-          );
-        });
-      };
       try {
         await RustLib.init();
         final version = await system.init();
@@ -70,6 +84,7 @@ void main(List<String> args) {
           );
         }
       } catch (e, s) {
+        crashReporting.recordAppError(e, s, fatal: true);
         runApp(
           InitErrorApp(
             error: e,

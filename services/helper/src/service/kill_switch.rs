@@ -22,6 +22,8 @@ pub(super) struct Settings {
     gemini: bool,
     custom: bool,
     domains: Vec<String>,
+    #[serde(rename = "presetDomains", skip_serializing_if = "BTreeMap::is_empty")]
+    preset_domains: BTreeMap<String, Vec<String>>,
 }
 
 #[derive(Default, Deserialize, Serialize)]
@@ -32,29 +34,13 @@ struct State {
 
 impl Settings {
     fn validate(&mut self) -> Result<()> {
-        if self.domains.len() > 64 {
-            bail!("at most 64 custom domains are supported");
-        }
-        for domain in &mut self.domains {
-            *domain = domain.trim().trim_end_matches('.').to_ascii_lowercase();
-            if domain.len() > 253
-                || !domain.contains('.')
-                || domain.parse::<IpAddr>().is_ok()
-                || !domain.split('.').all(|label| {
-                    !label.is_empty()
-                        && label.len() <= 63
-                        && !label.starts_with('-')
-                        && !label.ends_with('-')
-                        && label
-                            .bytes()
-                            .all(|c| c.is_ascii_alphanumeric() || c == b'-')
-                })
-            {
-                bail!("invalid domain: {domain}");
+        validate_domains(&mut self.domains)?;
+        for (name, domains) in &mut self.preset_domains {
+            if !matches!(name.as_str(), "codex" | "claude" | "gemini") || domains.is_empty() {
+                bail!("invalid preset domain list: {name}");
             }
+            validate_domains(domains)?;
         }
-        self.domains.sort_unstable();
-        self.domains.dedup();
         if self.enabled && self.selected_domains().is_empty() {
             bail!("select a preset or enter a custom domain");
         }
@@ -66,17 +52,47 @@ impl Settings {
         if self.custom {
             domains.extend(self.domains.iter().map(String::as_str));
         }
-        for (selected, preset) in [
-            (self.codex, CODEX),
-            (self.claude, CLAUDE),
-            (self.gemini, GEMINI),
+        for (name, selected, preset) in [
+            ("codex", self.codex, CODEX),
+            ("claude", self.claude, CLAUDE),
+            ("gemini", self.gemini, GEMINI),
         ] {
             if selected {
-                domains.extend(preset);
+                match self.preset_domains.get(name) {
+                    Some(overrides) => domains.extend(overrides.iter().map(String::as_str)),
+                    None => domains.extend(preset),
+                }
             }
         }
         domains
     }
+}
+
+fn validate_domains(domains: &mut Vec<String>) -> Result<()> {
+    if domains.len() > 64 {
+        bail!("at most 64 domains per list are supported");
+    }
+    for domain in domains.iter_mut() {
+        *domain = domain.trim().trim_end_matches('.').to_ascii_lowercase();
+        if domain.len() > 253
+            || !domain.contains('.')
+            || domain.parse::<IpAddr>().is_ok()
+            || !domain.split('.').all(|label| {
+                !label.is_empty()
+                    && label.len() <= 63
+                    && !label.starts_with('-')
+                    && !label.ends_with('-')
+                    && label
+                        .bytes()
+                        .all(|c| c.is_ascii_alphanumeric() || c == b'-')
+            })
+        {
+            bail!("invalid domain: {domain}");
+        }
+    }
+    domains.sort_unstable();
+    domains.dedup();
+    Ok(())
 }
 
 impl State {
@@ -335,6 +351,7 @@ mod tests {
             gemini: true,
             custom: true,
             domains: vec![" Example.org. ".into(), "example.ORG".into()],
+            ..Settings::default()
         };
         settings.validate().unwrap();
         assert_eq!(settings.domains, ["example.org"]);
@@ -358,6 +375,20 @@ mod tests {
             settings.domains = vec![invalid.into()];
             assert!(settings.validate().is_err(), "accepted {invalid}");
         }
+    }
+
+    #[test]
+    fn overrides_one_selected_preset_and_retains_defaults_for_others() {
+        let mut settings: Settings = serde_json::from_str(
+            r#"{"enabled":true,"gemini":true,"codex":true,
+                "presetDomains":{"gemini":[" Gemini.Example.org. "]}}"#,
+        )
+        .unwrap();
+        settings.validate().unwrap();
+        let domains = settings.selected_domains();
+        assert!(domains.contains("gemini.example.org"));
+        assert!(!domains.contains("generativelanguage.googleapis.com"));
+        assert!(domains.contains("api.openai.com"));
     }
 
     #[test]

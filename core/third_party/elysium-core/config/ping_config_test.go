@@ -1,6 +1,8 @@
 package config_test
 
 import (
+	"bytes"
+	"os"
 	"testing"
 	"time"
 
@@ -12,6 +14,38 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+func TestParseZapret2StrategiesExample(t *testing.T) {
+	C.SetHomeDir(t.TempDir())
+	data, err := os.ReadFile("../docs/zapret2-strategies.example.yaml")
+	require.NoError(t, err)
+	const gameRule = "AND,((PROCESS-NAME,game.exe),(DST-PORT,1024-65535)),GAME"
+	data = bytes.Replace(data, []byte("  # - "+gameRule), []byte("  - "+gameRule), 1)
+	raw, err := UnmarshalRawConfig(data)
+	require.NoError(t, err)
+	// Zapret2's options are tested in the guest; the Windows driver is not needed here.
+	for _, proxy := range raw.Proxy {
+		proxy["type"] = "direct"
+	}
+	cfg, err := ParseRawConfig(raw)
+	require.NoError(t, err)
+	require.Zero(t, cfg.PingProfiles.Len())
+	type serviceGroup interface{ PingProfile() *pingconfig.Profile }
+	video := cfg.Proxies["YouTube Video"].Adapter().(serviceGroup).PingProfile().Service
+	require.Equal(t, "youtube", video.Type)
+	require.Equal(t, "aqz-KE-bpKQ", video.YouTube.VideoID)
+	require.Equal(t, C.Selector, cfg.Proxies["Discord Voice"].Type())
+	for _, name := range []string{"YouTube", "YouTube Video", "Discord", "Discord Voice", "GAME"} {
+		group := cfg.Proxies[name].Adapter().(interface{ Proxies() []C.Proxy })
+		require.Len(t, group.Proxies(), 6, name)
+	}
+	rule := cfg.Rules[len(cfg.Rules)-2]
+	require.Equal(t, "GAME", rule.Adapter())
+	matched, _ := rule.Match(&C.Metadata{Process: "game.exe", DstPort: 27015}, C.RuleMatchHelper{})
+	require.True(t, matched)
+	matched, _ = rule.Match(&C.Metadata{Process: "other.exe", DstPort: 27015}, C.RuleMatchHelper{})
+	require.False(t, matched)
+}
 
 // One profile per url: the first group's checks the url for every group on
 // it, a different block on the same url is ignored, another url has its own.

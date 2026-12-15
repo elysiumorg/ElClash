@@ -51,30 +51,27 @@ class SystemAction extends _$SystemAction {
     if (!system.isDesktop) return;
     final executable = Platform.resolvedExecutable;
     if (Platform.isWindows) {
-      await Process.start(
-        'powershell',
-        [
-          '-NoProfile',
-          '-NonInteractive',
-          '-WindowStyle',
-          'Hidden',
-          '-Command',
+      final restartCommand =
           'Wait-Process -Id $pid -ErrorAction SilentlyContinue; '
-              'Start-Process -FilePath \$env:FLCLASHX_RESTART_EXE',
-        ],
+          'Start-Process -FilePath \$env:FLCLASHX_RESTART_EXE';
+      final shell = await Process.start(
+        'powershell',
+        ['-NoProfile', '-NonInteractive', '-Command', restartCommand],
         environment: {'FLCLASHX_RESTART_EXE': executable},
-        mode: ProcessStartMode.detached,
       );
+      shell.stdin.close().ignore();
       return;
     }
     final command = Platform.isMacOS ? '/usr/bin/open' : executable;
     final arguments = Platform.isMacOS
         ? [File(executable).parent.parent.parent.path]
         : [Platform.environment['APPIMAGE'] ?? executable];
+    const waitForExit =
+        'while kill -0 "\$1" 2>/dev/null; do sleep 0.2; done; '
+        'shift; exec "\$@"';
     await Process.start('/bin/sh', [
       '-c',
-      'while kill -0 "\$1" 2>/dev/null; do sleep 0.2; done; '
-          'shift; exec "\$@"',
+      waitForExit,
       'sh',
       '$pid',
       command,

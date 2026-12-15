@@ -84,3 +84,7 @@ devtools_options.yaml
 .fvm/
 .fvmrc
 /coverage/lcov.info
+
+# Firebase configuration for local release builds.
+/android/app/google-services.json
+/macos/Runner/GoogleService-Info.plist

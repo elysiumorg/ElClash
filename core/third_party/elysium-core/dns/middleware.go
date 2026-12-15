@@ -152,7 +152,7 @@ func withFakeIP(skipper *fakeip.Skipper, fakePool *fakeip.Pool, fakePool6 *fakei
 			q := r.Question[0]
 
 			host := strings.TrimRight(q.Name, ".")
-			if skipper.ShouldSkipped(host) {
+			if shouldSkippedCtx(ctx, skipper, host) {
 				return next(ctx, r)
 			}
 
@@ -237,11 +237,13 @@ func newHandler(resolver resolver.Resolver, mapper *ResolverEnhancer) handler {
 		middlewares = append(middlewares, withHosts(mapper.mapping))
 	}
 
+	disableMapping := false
 	if mapper.mode == C.DNSFakeIP {
 		middlewares = append(middlewares, withFakeIP(mapper.fakeIPSkipper, mapper.fakeIPPool, mapper.fakeIPPool6, mapper.fakeIPTTL))
+		disableMapping = mapper.fakeIPDisableMapping
 	}
 
-	if mapper.mode != C.DNSNormal {
+	if mapper.mode != C.DNSNormal && !disableMapping {
 		middlewares = append(middlewares, withMapping(mapper.mapping))
 	}
 
