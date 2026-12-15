@@ -372,7 +372,7 @@ jobs:
   build:
     # Releases publish where the release links point: the public repository.
     if: >-
-      github.repository == 'elysiumorg/ElyClash' && (
+      github.repository == 'elysiumorg/ElClash' && (
         (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
         (github.event_name == 'workflow_dispatch' && inputs.build_platforms != '')
       )
