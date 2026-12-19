@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.7.1 (2026-12-19)
+
+**Features**
+
+- **proxies** Show optional groups only while selected (e2987f7)
+- **upstream** Adopt v0.5.12 (a9782fd)
+
+**Bug Fixes**
+
+- **ci** Restore platform builds after repository rename (503f0ba)
+- **core** Isolate ElyCore worker metrics from gomobile (41c32a5)
+- **ci** Route macOS debug builds to Blacksmith (730ddba)
+- **ci** Install unzip for Windows release builds (76b1b2d)
+
 ## v0.7.0 (2026-12-11)
 
 **Features**

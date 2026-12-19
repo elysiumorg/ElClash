@@ -2,6 +2,54 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.7.1",
+      "tag": "v0.7.1",
+      "date": "2026-12-19",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "e2987f7",
+              "scope": "proxies",
+              "text": "Show optional groups only while selected"
+            },
+            {
+              "id": "a9782fd",
+              "scope": "upstream",
+              "text": "Adopt v0.5.12"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "503f0ba",
+              "scope": "ci",
+              "text": "Restore platform builds after repository rename"
+            },
+            {
+              "id": "41c32a5",
+              "scope": "core",
+              "text": "Isolate ElyCore worker metrics from gomobile"
+            },
+            {
+              "id": "730ddba",
+              "scope": "ci",
+              "text": "Route macOS debug builds to Blacksmith"
+            },
+            {
+              "id": "76b1b2d",
+              "scope": "ci",
+              "text": "Install unzip for Windows release builds"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.7.0",
       "tag": "v0.7.0",
       "date": "2026-12-11",
