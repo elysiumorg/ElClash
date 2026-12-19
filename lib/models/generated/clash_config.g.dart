@@ -41,6 +41,7 @@ _ProxyGroup _$ProxyGroupFromJson(Map<String, dynamic> json) => _ProxyGroup(
   includeAllProxies: _readIncludeAll(json, 'include-all-proxies') as bool?,
   includeAllProviders: _readIncludeAll(json, 'include-all-providers') as bool?,
   hidden: json['hidden'] as bool?,
+  showOnlyWhenSelected: json['show-only-when-selected'] as bool?,
   icon: json['icon'] as String?,
   order: json['order'] as String?,
   memberLayout: (json['memberLayout'] as List<dynamic>?)
@@ -80,6 +81,7 @@ Map<String, dynamic> _$ProxyGroupToJson(_ProxyGroup instance) =>
       'include-all-proxies': instance.includeAllProxies,
       'include-all-providers': instance.includeAllProviders,
       'hidden': instance.hidden,
+      'show-only-when-selected': instance.showOnlyWhenSelected,
       'icon': instance.icon,
       'order': instance.order,
       'memberLayout': instance.memberLayout,

@@ -1048,6 +1048,44 @@ func TestHandleGetProxiesSeesAProviderUpdate(t *testing.T) {
 	}
 }
 
+func TestHandleGetProxiesReportsConditionalGroupVisibility(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	profile := `proxy-groups:
+  - name: Service
+    type: select
+    proxies: [DIRECT, Alternatives]
+  - name: Alternatives
+    type: select
+    proxies: [DIRECT]
+    show-only-when-selected: true
+`
+	t.Cleanup(func() {
+		captureProfileExtras(config.DefaultRawConfig())
+		tunnel.UpdateProxies(nil, nil)
+	})
+	for _, enabled := range []bool{true, false} {
+		if !enabled {
+			profile = strings.ReplaceAll(profile, "    show-only-when-selected: true\n", "")
+		}
+		if err := os.WriteFile(path, []byte(profile), 0600); err != nil {
+			t.Fatal(err)
+		}
+		cfg, err := loadConfig(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		tunnel.UpdateProxies(cfg.Proxies, cfg.Providers)
+		proxies := handleGetProxies().Proxies
+		group, ok := proxies["Alternatives"].(map[string]any)
+		if !ok {
+			t.Fatalf("Alternatives missing from proxy groups: %v", proxies)
+		}
+		if got := group["show-only-when-selected"] == true; got != enabled {
+			t.Errorf("conditional visibility = %t, want %t", got, enabled)
+		}
+	}
+}
+
 func TestProxyViewCarriesTheProfileDescription(t *testing.T) {
 	raw := config.DefaultRawConfig()
 	raw.Proxy = []map[string]any{

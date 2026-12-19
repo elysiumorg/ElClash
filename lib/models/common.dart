@@ -497,6 +497,9 @@ abstract class Group with _$Group {
     String? now,
     String? fixed,
     bool? hidden,
+    @JsonKey(name: 'show-only-when-selected')
+    @Default(false)
+    bool showOnlyWhenSelected,
     String? testUrl,
     @Default('') String icon,
     required String name,

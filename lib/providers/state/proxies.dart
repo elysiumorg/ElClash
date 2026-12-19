@@ -8,7 +8,7 @@ GroupsState currentGroupsState(Ref ref) {
   final groups = ref.watch(groupsProvider);
   final globalOverride = ref.watch(globalOverrideProvider);
   bool isGlobal(Group group) => group.name == GroupName.GLOBAL.name;
-  final shown = switch (mode) {
+  var shown = switch (mode) {
     Mode.direct => const <Group>[],
     Mode.global when globalOverride => groups.where(isGlobal),
     Mode.global => groups,
@@ -16,6 +16,28 @@ GroupsState currentGroupsState(Ref ref) {
       (item) => item.hidden == false && !(globalOverride && isGlobal(item)),
     ),
   };
+  if (shown.any((group) => group.showOnlyWhenSelected)) {
+    final selectedMap = ref.watch(selectedMapProvider);
+    final selectedGroups = <String>{};
+    for (final group in groups) {
+      // The global selector can keep a pick while rule mode is active.
+      if (isGlobal(group) &&
+          mode == Mode.rule &&
+          (group.hidden != false || globalOverride)) {
+        continue;
+      }
+      final selected = group.getCurrentSelectedName(
+        selectedMap[group.name] ?? '',
+      );
+      if (selected.isNotEmpty && selected != group.name) {
+        selectedGroups.add(selected);
+      }
+    }
+    shown = shown.where(
+      (group) =>
+          !group.showOnlyWhenSelected || selectedGroups.contains(group.name),
+    );
+  }
   return GroupsState(value: shown.map(_withoutSelection).toList());
 }
 

@@ -2042,7 +2042,7 @@ final class CurrentGroupsStateProvider
 }
 
 String _$currentGroupsStateHash() =>
-    r'b334885e3b790e3c5f70bf05addff9d98cb93178';
+    r'7cb723aa8ce47130c192d79062c1ff27da25ff3b';
 
 @ProviderFor(proxyState)
 final proxyStateProvider = ProxyStateProvider._();

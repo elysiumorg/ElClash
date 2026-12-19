@@ -47,6 +47,7 @@ void main() {
         'name': 'Selector',
         'type': 'Selector',
         'now': 'Beta',
+        'show-only-when-selected': true,
         'all': ['Zulu', 'Beta', 'missing'],
       },
       'Direct': {'name': 'Direct', 'type': 'Direct'},
@@ -68,6 +69,7 @@ void main() {
 
     expect(groups, hasLength(1));
     expect(groups.single.name, 'Selector');
+    expect(groups.single.showOnlyWhenSelected, isTrue);
     expect(groups.single.all.map((proxy) => proxy.name), ['Beta', 'Zulu']);
   });
 

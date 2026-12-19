@@ -8,39 +8,50 @@ import (
 )
 
 // What the core keeps of a profile beyond what mihomo parses out of it:
-// the order its proxies came in, what it says about them, and the dialer
-// chains that would loop. The test URL goes in the other way, onto every
-// group and provider that names none, which is where mihomo reads it.
+// the order its proxies came in, their descriptions, their conditional
+// visibility, and the dialer chains that would loop. The test URL goes in
+// the other way, onto every group and provider that names none.
 func captureProfileExtras(raw *config.RawConfig) {
 	captureDescriptions(raw)
-	captureProxyOrder(raw)
+	captureProxyMetadata(raw)
 	injectTestURL(raw)
 	for _, name := range dialerLoopsOf(raw) {
 		reportDialerLoop(name)
 	}
 }
 
-var proxyOrder struct {
+var proxyMetadata struct {
 	sync.RWMutex
-	names []string
+	names                []string
+	showOnlyWhenSelected map[string]bool
 }
 
-func captureProxyOrder(raw *config.RawConfig) {
+func captureProxyMetadata(raw *config.RawConfig) {
 	names := make([]string, 0, len(raw.Proxy)+len(raw.ProxyGroup))
-	for _, item := range append(append([]map[string]any{}, raw.Proxy...), raw.ProxyGroup...) {
+	for _, item := range raw.Proxy {
 		if name, ok := item["name"].(string); ok && name != "" {
 			names = append(names, name)
 		}
 	}
-	proxyOrder.Lock()
-	proxyOrder.names = names
-	proxyOrder.Unlock()
+	showOnlyWhenSelected := make(map[string]bool)
+	for _, item := range raw.ProxyGroup {
+		if name, ok := item["name"].(string); ok && name != "" {
+			names = append(names, name)
+			if item["show-only-when-selected"] == true {
+				showOnlyWhenSelected[name] = true
+			}
+		}
+	}
+	proxyMetadata.Lock()
+	proxyMetadata.names = names
+	proxyMetadata.showOnlyWhenSelected = showOnlyWhenSelected
+	proxyMetadata.Unlock()
 }
 
-func profileProxyNames() []string {
-	proxyOrder.RLock()
-	defer proxyOrder.RUnlock()
-	return proxyOrder.names
+func profileProxyMetadata() ([]string, map[string]bool) {
+	proxyMetadata.RLock()
+	defer proxyMetadata.RUnlock()
+	return proxyMetadata.names, proxyMetadata.showOnlyWhenSelected
 }
 
 // Blanks take the host's test URL, as mihomo would its own default: a selector

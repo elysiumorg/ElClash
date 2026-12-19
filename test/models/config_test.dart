@@ -1235,6 +1235,17 @@ void main() {
       );
     });
 
+    test('preserves conditional visibility in a group definition', () {
+      final edited = group.withDefinitionYaml(
+        '${group.definitionYaml}show-only-when-selected: true\n',
+      );
+      expect(edited.definition['show-only-when-selected'], isTrue);
+      expect(
+        edited.withDefinitionYaml(group.definitionYaml).definition,
+        group.definition,
+      );
+    });
+
     test('reads include-all as both include-all keys', () {
       for (final (key, keys) in [
         ('include-all', ['include-all-proxies', 'include-all-providers']),

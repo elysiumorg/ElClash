@@ -118,6 +118,7 @@ abstract class ProxyGroup with _$ProxyGroup {
     @JsonKey(name: 'include-all-providers', readValue: _readIncludeAll)
     bool? includeAllProviders,
     bool? hidden,
+    @JsonKey(name: 'show-only-when-selected') bool? showOnlyWhenSelected,
     String? icon,
     String? order,
 
@@ -131,8 +132,7 @@ abstract class ProxyGroup with _$ProxyGroup {
 }
 
 extension ProxyGroupExt on ProxyGroup {
-  /// Only what `GroupCommonOption` and the per-type option structs read, so the
-  /// generated config carries no FlClash bookkeeping and no null placeholders.
+  /// Options consumed by the core or the app when loading the config.
   Map<String, dynamic> get definition {
     return {
       'name': name,
@@ -154,6 +154,8 @@ extension ProxyGroupExt on ProxyGroup {
       if (includeAllProxies == true) 'include-all-proxies': true,
       if (includeAllProviders == true) 'include-all-providers': true,
       if (hidden != null) 'hidden': hidden,
+      if (showOnlyWhenSelected != null)
+        'show-only-when-selected': showOnlyWhenSelected,
       if (icon?.isNotEmpty == true) 'icon': icon,
       if (type == GroupType.URLTest && tolerance != null)
         'tolerance': tolerance,

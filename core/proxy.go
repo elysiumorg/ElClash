@@ -83,7 +83,8 @@ func proxyGroupNames(
 func handleGetProxies() ProxiesData {
 	proxies := allProxies()
 
-	names := proxyGroupNames(profileProxyNames(), func(name string) (constant.AdapterType, bool) {
+	profileNames, showOnlyWhenSelected := profileProxyMetadata()
+	names := proxyGroupNames(profileNames, func(name string) (constant.AdapterType, bool) {
 		p, ok := proxies[name]
 		if !ok || p == nil {
 			return 0, false
@@ -95,9 +96,14 @@ func handleGetProxies() ProxiesData {
 	views := make(map[string]any, len(proxies))
 	for name, proxy := range proxies {
 		view := proxyView(proxy)
-		// The host reads a pin as the user's; a held one is the core's.
-		if group, ok := view.(map[string]any); ok && held[name] == proxy {
-			group["fixed"] = ""
+		if group, ok := view.(map[string]any); ok {
+			// The host reads a pin as the user's; a held one is the core's.
+			if held[name] == proxy {
+				group["fixed"] = ""
+			}
+			if showOnlyWhenSelected[name] {
+				group["show-only-when-selected"] = true
+			}
 		}
 		views[name] = view
 	}

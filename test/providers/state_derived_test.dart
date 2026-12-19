@@ -156,6 +156,62 @@ void main() {
     );
   });
 
+  test('conditional groups follow the effective selection in other groups', () {
+    final profile = Profile.normal();
+    _profiles(container).replace([profile]);
+    container.read(currentProfileIdProvider.notifier).value = profile.id;
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith(mode: Mode.rule));
+    const option = Proxy(name: 'Alternatives', type: 'Selector');
+    const service = Group(
+      name: 'Service',
+      type: GroupType.Selector,
+      now: 'DIRECT',
+      hidden: false,
+      all: [
+        Proxy(name: 'DIRECT', type: 'Direct'),
+        option,
+      ],
+    );
+    const alternatives = Group(
+      name: 'Alternatives',
+      type: GroupType.Selector,
+      hidden: false,
+      showOnlyWhenSelected: true,
+    );
+    final groups = container.read(groupsProvider.notifier);
+    groups.value = [
+      service,
+      alternatives,
+      Group(
+        name: GroupName.GLOBAL.name,
+        type: GroupType.Selector,
+        now: option.name,
+        hidden: true,
+        all: const [option],
+      ),
+    ];
+
+    List<Group> visible() => container.read(visibleGroupsStateProvider).value;
+
+    expect(visible().map((group) => group.name), ['Service']);
+    expect(visible().single.all, contains(option));
+
+    _profiles(
+      container,
+    ).put(profile.copyWith(selectedMap: {'Service': option.name}));
+    expect(visible().map((group) => group.name), ['Service', option.name]);
+
+    groups.value = [service.copyWith(now: option.name), alternatives];
+    _profiles(container).put(profile);
+    expect(visible().map((group) => group.name), ['Service', option.name]);
+
+    groups.value = [service, alternatives];
+    expect(visible().map((group) => group.name), ['Service']);
+    expect(visible().single.all, contains(option));
+  });
+
   test('an overriding GLOBAL is alone in global mode and out of rule mode', () {
     container
         .read(groupsProvider.notifier)
