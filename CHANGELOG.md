@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.2 (2026-12-22)
+
+**Bug Fixes**
+
+- **core** Update Windows x64 to Elysium-Core v1.19.35-r3 (b00188d)
+
 ## v0.7.1 (2026-12-19)
 
 **Features**
