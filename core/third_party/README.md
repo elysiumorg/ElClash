@@ -2,7 +2,7 @@
 
 ## ElyCore
 
-`elysiumorg/ElyCore` v1.19.35-r2 is vendored in `elysium-core/` and used by
+`elysiumorg/ElyCore` v1.19.35-r3 is vendored in `elysium-core/` and used by
 `go.windows.mod` for Windows amd64. Other targets use the Prizrak-Core release
 pinned in `go.mod`.
 

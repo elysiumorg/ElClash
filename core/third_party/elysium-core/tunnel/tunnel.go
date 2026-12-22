@@ -526,71 +526,70 @@ func handleUDPConn(packet C.PacketAdapter) {
 
 	routing := udpRoute.Load()
 	key := udpSessionKey(packet.Key(), metadata, routing)
+	var queue *packetSender
 	sender, loaded := natTable.GetOrCreate(key, func() C.PacketSender {
-		sender := newPacketSender()
+		queue = newPacketSender()
 		if dispatcher := activeSniffer(); dispatcher != nil {
-			return dispatcher.UDPSniff(packet, sender)
+			return dispatcher.UDPSniff(packet, queue)
 		}
-		return sender
+		return queue
 	})
 	if !loaded {
-		dial := func() (C.PacketConn, C.WriteBackProxy, error) {
-			originMetadata := metadata  // save origin metadata
-			metadata = metadata.Clone() // don't modify PacketAdapter's metadata
-
-			if err := sender.DoSniff(metadata); err != nil {
-				log.Warnln("[UDP] DoSniff error: %s", err.Error())
-				return nil, nil, err
-			}
-
-			_ = preHandleMetadata(metadata) // error was pre-checked
-
-			proxy, rule, err := resolveMetadata(metadata)
-			if err != nil {
-				log.Warnln("[UDP] Parse metadata failed: %s", err.Error())
-				return nil, nil, err
-			}
-			if routing != udpRoute.Load() {
-				return nil, nil, errRoutingChanged
-			}
-
-			dialMetadata := metadata.Pure()
-			ctx, cancel := context.WithTimeout(context.Background(), C.DefaultUDPTimeout)
-			defer cancel()
-			rawPc, err := retry(ctx, func(ctx context.Context) (C.PacketConn, error) {
-				return proxy.ListenPacketContext(ctx, dialMetadata)
-			}, func(err error) {
-				logMetadataErr(metadata, rule, proxy, err)
-			})
-			if err != nil {
-				return nil, nil, err
-			}
-			logMetadata(metadata, rule, rawPc)
-
-			// recover info to dialMetadata for smart
-			dialMetadata.Host = metadata.Host
-
-			pc := statistic.NewUDPTracker(rawPc, statistic.DefaultManager, dialMetadata, rule, 0, 0, true)
-
-			sender.AddMapping(originMetadata, dialMetadata)
-			oAddrPort := dialMetadata.AddrPort()
-			writeBackProxy := nat.NewWriteBackProxy(packet)
-
-			go handleUDPToLocal(writeBackProxy, pc, sender, key, oAddrPort)
-			return pc, writeBackProxy, nil
-		}
-
 		go func() {
-			pc, proxy, err := dial()
-			if err != nil {
-				sender.Close()
-				natTable.Delete(key)
-				return
+			resolved := metadata.Clone()
+			if err := sender.DoSniff(resolved); err != nil {
+				log.Warnln("[UDP] DoSniff error: %s", err.Error())
+			} else {
+				_ = preHandleMetadata(resolved) // error was pre-checked
+				proxy, rule, err := resolveMetadata(resolved)
+				switch {
+				case err != nil:
+					log.Warnln("[UDP] Parse metadata failed: %s", err.Error())
+				case routing != udpRoute.Load():
+				case routing != nil && routing.split:
+					if direct, selectors := udpDirectProxy(proxy, resolved); direct != nil {
+						forwardDirectUDP(packet, key, sender, queue, resolved, rule, routing, direct, selectors)
+						return
+					}
+					fallthrough
+				default:
+					if runUDPSession(packet, key, sender, resolved, resolved.Pure(), rule, proxy, nil) {
+						return
+					}
+				}
 			}
-			sender.Process(pc, proxy)
+			sender.Close()
+			natTable.Delete(key)
 		}()
 	}
-	sender.Send(packet) // nonblocking
+	sender.Send(packet)
+}
+
+// runUDPSession returns true once the reader owns cleanup of the NAT entry.
+func runUDPSession(packet C.PacketAdapter, key string, sender C.PacketSender, metadata, dialMetadata *C.Metadata, rule C.Rule, proxy C.Proxy, selectors []C.Proxy) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), C.DefaultUDPTimeout)
+	rawPc, err := retry(ctx, func(ctx context.Context) (C.PacketConn, error) {
+		return proxy.ListenPacketContext(ctx, dialMetadata)
+	}, func(err error) {
+		logMetadataErr(metadata, rule, proxy, err)
+	})
+	cancel()
+	if err != nil {
+		return false
+	}
+	for i := len(selectors) - 1; i >= 0; i-- {
+		rawPc.AppendToChains(selectors[i])
+	}
+	logMetadata(metadata, rule, rawPc)
+
+	// Recover host for Smart's statistics.
+	dialMetadata.Host = metadata.Host
+	pc := statistic.NewUDPTracker(rawPc, statistic.DefaultManager, dialMetadata, rule, 0, 0, true)
+	sender.AddMapping(packet.Metadata(), dialMetadata)
+	writeBack := nat.NewWriteBackProxy(packet)
+	go handleUDPToLocal(writeBack, pc, sender, key, dialMetadata.AddrPort())
+	sender.Process(pc, writeBack)
+	return true
 }
 
 func udpSessionKey(source string, metadata *C.Metadata, routing *udpRouting) string {
@@ -806,7 +805,7 @@ func match(metadata *C.Metadata, helper C.RuleMatchHelper, outbounds map[string]
 					}
 				}
 
-				if ! smart {
+				if !smart {
 					metadata.SmartTarget = ""
 				} else {
 					metadata.SmartBlock = "normal"

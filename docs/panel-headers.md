@@ -10,7 +10,7 @@ ElClash читает HTTP-заголовки ответа, которым пан
 
 Каждая загрузка подписки идёт с `User-Agent: ElClash/v<версия> core/<ядро>/v<версия ядра> Platform/<ос>`,
 где `<ядро>` — `Elysium-Core` на Windows и `Prizrak-Core` на остальных платформах,
-например `ElClash/v0.6.11 core/Elysium-Core/v1.19.35-r2 Platform/windows` на Windows x64
+например `ElClash/v0.6.11 core/Elysium-Core/v1.19.35-r3 Platform/windows` на Windows x64
 или `ElClash/v0.6.11 core/Prizrak-Core/v1.19.35-r1 Platform/android` на Android.
 
 Если у профиля включено «Отправлять HWID» (по умолчанию включено, переключатель
